@@ -1,0 +1,104 @@
+{
+  "e2e_checks": {
+    "backtest_run": "PASS",
+    "data_lake_import": "PASS",
+    "compare_and_optimize": "PASS",
+    "portfolio_optimize": "PASS",
+    "risk_evaluate": "PASS",
+    "sim_oms_and_killswitch_confirm": "PASS",
+    "ai_research_mock": "PASS",
+    "scheduler_and_backup": "PASS",
+    "keyboard_cmdk_and_escape": "PASS"
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "external_requests": [],
+  "failed_requests": [],
+  "performance": {
+    "first_screen_ms": 1025.3,
+    "avg_page_switch_ms": 310.9
+  },
+  "accessibility": {
+    "light_1480": {
+      "theme": "light",
+      "h1_contrast": 15.46,
+      "secondary_contrast": 7.91,
+      "overflow_x": false,
+      "scroll_width": 1480,
+      "inner_width": 1480,
+      "missing_alt": 0,
+      "unlabeled_buttons": 0,
+      "dom_nodes": 313
+    },
+    "dark_1480": {
+      "theme": "dark",
+      "h1_contrast": 17.32,
+      "secondary_contrast": 8.26,
+      "overflow_x": false,
+      "scroll_width": 1480,
+      "inner_width": 1480,
+      "missing_alt": 0,
+      "unlabeled_buttons": 0,
+      "dom_nodes": 314
+    },
+    "viewports": {
+      "1920x1080": {
+        "theme": "dark",
+        "h1_contrast": 17.32,
+        "secondary_contrast": 8.26,
+        "overflow_x": false,
+        "scroll_width": 1920,
+        "inner_width": 1920,
+        "missing_alt": 0,
+        "unlabeled_buttons": 0,
+        "dom_nodes": 427
+      },
+      "1480x1000": {
+        "theme": "dark",
+        "h1_contrast": 17.32,
+        "secondary_contrast": 8.26,
+        "overflow_x": false,
+        "scroll_width": 1480,
+        "inner_width": 1480,
+        "missing_alt": 0,
+        "unlabeled_buttons": 0,
+        "dom_nodes": 427
+      },
+      "1280x800": {
+        "theme": "dark",
+        "h1_contrast": 17.32,
+        "secondary_contrast": 8.26,
+        "overflow_x": false,
+        "scroll_width": 1280,
+        "inner_width": 1280,
+        "missing_alt": 0,
+        "unlabeled_buttons": 0,
+        "dom_nodes": 427
+      },
+      "768x1024": {
+        "theme": "dark",
+        "h1_contrast": 17.32,
+        "secondary_contrast": 9.16,
+        "overflow_x": false,
+        "scroll_width": 768,
+        "inner_width": 768,
+        "missing_alt": 0,
+        "unlabeled_buttons": 0,
+        "dom_nodes": 341,
+        "min_visible_button_height_px": 44
+      },
+      "390x844": {
+        "theme": "dark",
+        "h1_contrast": 17.32,
+        "secondary_contrast": 9.16,
+        "overflow_x": false,
+        "scroll_width": 390,
+        "inner_width": 390,
+        "missing_alt": 0,
+        "unlabeled_buttons": 0,
+        "dom_nodes": 341,
+        "min_visible_button_height_px": 44
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+........................................................................ [ 50%]
+......................................................................   [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/AI-Quantitative-Trading-System/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/integration/test_event_backtest_and_cross_validation.py::test_independent_cross_validation_with_backtesting_py
+  /workspace/AI-Quantitative-Trading-System/.venv/lib/python3.12/site-packages/backtesting/_stats.py:125: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+    have_weekends = index.dayofweek.to_series().between(5, 6).mean() > 2 / 7 * .6
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+142 passed, 2 warnings in 4.38s

@@ -1,0 +1,32 @@
+[Unit]
+Description=AQTS V2 Isolated Longbridge PAPER-ONLY TradeContext Sidecar (127.0.0.1:8013)
+After=network-online.target aqts-quote-sidecar.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aqts
+Group=aqts
+WorkingDirectory=/opt/aqts
+Environment=PYTHONUNBUFFERED=1
+Environment=LONGBRIDGE_PAPERTRADING=true
+Environment=AQTS_LONGBRIDGE_PAPER_ENV=/etc/aqts/longbridge_paper.env
+Environment=AQTS_PAPER_SIDECAR_PORT=8013
+ExecStart=/opt/aqts/venv_sidecar/bin/python /etc/aqts/paper_trade_sidecar.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/etc/aqts
+PrivateDevices=yes
+ProtectControlGroups=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+MemoryMax=384M
+
+[Install]
+WantedBy=multi-user.target

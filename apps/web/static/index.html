@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-color-scheme="green-up" data-reduce-transparency="false">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>AQTS — Liquid Glass 量化研究终端</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#page-content">跳至主工作区</a>
+
+  <div class="app-shell">
+    <!-- Layer 2: Collapsible Liquid Glass Sidebar -->
+    <aside class="glass-sidebar" id="sidebar" aria-label="主导航">
+      <div class="sidebar-header">
+        <div class="brand-mark">
+          <span class="brand-icon" aria-hidden="true">AQ</span>
+          <div class="brand-text">
+            <span class="brand-name">AQTS Terminal</span>
+            <span class="brand-ver" id="brand-version"></span>
+          </div>
+        </div>
+        <button class="icon-btn" id="btn-collapse-sidebar" type="button" title="折叠或展开侧边栏 ([)" aria-label="折叠或展开侧边栏"></button>
+      </div>
+
+      <nav class="sidebar-nav" id="nav-container" aria-label="功能分区"></nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-meta-text muted" id="sidebar-env-summary" style="font-size:11.5px;line-height:1.4;">
+          LOCAL SIMULATION · ZERO CDN
+        </div>
+      </div>
+    </aside>
+
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+    <div class="workspace-column">
+      <!-- Layer 1: Global Liquid Glass Toolbar -->
+      <header class="glass-toolbar" role="banner">
+        <div class="toolbar-leading">
+          <button class="icon-btn mobile-menu-btn" id="btn-open-drawer" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="sidebar"></button>
+          <span class="status-pill status-warn" title="本地模拟隔离模式，禁止连接真实券商">
+            <span class="status-dot" aria-hidden="true"></span>
+            本地模拟
+          </span>
+          <span class="status-pill status-neutral" id="global-origin-badge">读取行情</span>
+          <span id="api-state" class="status-pill status-neutral" role="status">连接 API</span>
+          <span class="status-pill status-ok" id="global-task-badge" title="研究任务状态">IDLE</span>
+        </div>
+
+        <div class="toolbar-center">
+          <div class="search-field">
+            <span class="search-field-icon" id="toolbar-search-icon"></span>
+            <input
+              id="global-symbol-search"
+              type="search"
+              placeholder="搜索标的或按 Cmd/Ctrl+K..."
+              aria-label="全局标的搜索"
+            />
+            <span class="search-kbd" aria-hidden="true">⌘K</span>
+          </div>
+
+          <select id="global-market-filter" aria-label="全局市场筛选" style="width:auto;min-width:96px;">
+            <option value="ALL">全部市场</option>
+            <option value="US">美股 US</option>
+            <option value="HK">港股 HK</option>
+          </select>
+
+          <select id="global-date-preset" aria-label="全局时间范围" style="width:auto;min-width:140px;">
+            <option value="2025-12-04:2026-12-04">近 1 年 (至 2026-12-04)</option>
+            <option value="2026-06-04:2026-12-04">近 6 个月</option>
+            <option value="2026-01-02:2026-12-04">2026 全年</option>
+            <option value="2026-01-02:2026-06-30">2026 H1 (兼容示例)</option>
+          </select>
+        </div>
+
+        <div class="toolbar-trailing">
+          <button class="btn btn-secondary btn-sm" id="btn-color-scheme" type="button" title="切换涨跌配色">绿涨红跌</button>
+          <button class="icon-btn" id="toggle-theme" type="button" title="切换浅色/深色主题" aria-label="切换浅色或深色主题"></button>
+          <button class="icon-btn" id="btn-events" type="button" aria-label="查看事件通知" title="事件通知"></button>
+          <button class="icon-btn" id="btn-open-settings" type="button" title="系统诊断与设置" aria-label="系统诊断与设置"></button>
+        </div>
+      </header>
+
+      <!-- Layer 3: Opaque Content Workspace -->
+      <main id="page-content" class="workspace-main" tabindex="-1">
+        <div class="loading-state">
+          <div class="progress-indeterminate" role="progressbar" aria-label="正在加载工作台"></div>
+          <p class="state-title">正在连接本地量化研究引擎...</p>
+          <p class="state-desc">纯离线本机运行，零外部网络请求。</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog Modal -->
+  <div class="modal-backdrop" id="confirm-modal" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="glass-modal">
+      <h3 class="modal-title" id="confirm-modal-title">确认操作</h3>
+      <div class="modal-body" id="confirm-modal-body"></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="confirm-modal-cancel" type="button">取消</button>
+        <button class="btn btn-danger" id="confirm-modal-ok" type="button">确认执行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal (Cmd/Ctrl+K) -->
+  <div class="modal-backdrop" id="cmd-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cmd-modal-title">
+    <div class="glass-modal" style="max-width:540px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h3 class="modal-title" id="cmd-modal-title" style="margin:0;">快速命令与标的跳转</h3>
+        <button class="icon-btn" id="cmd-modal-close" type="button" aria-label="关闭命令面板"></button>
+      </div>
+      <input id="cmd-input" type="search" placeholder="输入页面名称或标的代码 (如 SYN_AAPL.US / 回测 / 模拟)..." aria-label="命令与标的搜索" />
+      <div class="cmd-list" id="cmd-list"></div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/icons.js"></script>
+  <script src="/core.js"></script>
+  <script src="/charts.js"></script>
+  <script src="/pages/page_overview.js"></script>
+  <script src="/pages/page_market.js"></script>
+  <script src="/pages/page_research.js"></script>
+  <script src="/pages/page_ops.js"></script>
+  <script src="/ui.js"></script>
+  <script src="/equity-plot.js"></script>
+  <script src="/workspace.js"></script>
+  <script src="/pages/page_v4.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

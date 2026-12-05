@@ -1,0 +1,15 @@
+environment: v0_1_readonly
+execution_mode: READONLY_RESEARCH_ONLY
+markets:
+  - US
+  - HK
+allow_live_trading: false
+allow_paper_trading: false
+allow_trade_context: false
+storage:
+  parquet_root: ./local_data_lake
+  active_db_path: ./local_state/metadata.sqlite
+  forbid_cloud_sync_db: true
+backtest:
+  execution_policy: T_CLOSE_TO_NEXT_OPEN
+  numeric_precision: Decimal

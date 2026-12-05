@@ -1,0 +1,89 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-quantitative-trading-system"
+version = "3.0.0rc1"
+description = "Institutional-grade AI autonomous quantitative trading platform (v3.0.0-rc1 offline research & local simulation)"
+readme = "README.md"
+# 生产/开发基线为 CPython 3.12
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "duckdb==2.0.1",
+    "numpy==2.4.6",
+    "pandas==3.1.2",
+    "plotly==7.2.0",
+    "pyarrow==26.0.0",
+    "PyYAML==6.0.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+    "mypy==2.4.1",
+]
+research = [
+    # 可选敏感性实验工具，V0.1 不作为强制依赖
+    "vectorbt>=0.26.0",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = [
+    "packages/core/src",
+    "packages/data_engine/src",
+    "packages/strategy_engine/src",
+    "packages/backtest_engine/src",
+    "packages/portfolio/src",
+    "packages/governance_risk_os/src",
+    "packages/research_os/src",
+    "packages/trading_os/src",
+    "packages/broker_adapters/src",
+    "apps/api/src",
+    "scripts",
+    "tests",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B", "S"]
+ignore = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+mypy_path = [
+    "packages/core/src",
+    "packages/data_engine/src",
+    "packages/strategy_engine/src",
+    "packages/backtest_engine/src",
+    "packages/portfolio/src",
+    "packages/governance_risk_os/src",
+    "packages/research_os/src",
+    "packages/trading_os/src",
+    "packages/broker_adapters/src",
+    "apps/api/src",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [
+    "packages/core/src",
+    "packages/data_engine/src",
+    "packages/strategy_engine/src",
+    "packages/backtest_engine/src",
+    "packages/portfolio/src",
+    "packages/governance_risk_os/src",
+    "packages/research_os/src",
+    "packages/trading_os/src",
+    "packages/broker_adapters/src",
+    "apps/api/src",
+]
+
+[[tool.mypy.overrides]]
+module = ["pyarrow", "pyarrow.*", "plotly", "plotly.*", "pandas", "pandas.*"]
+ignore_missing_imports = true

@@ -1,0 +1,58 @@
+Looking in links: /workspace/aqts-intake/verified_wheelhouse
+Ignoring colorama: markers 'sys_platform == "win32"' don't match your environment
+Processing /workspace/aqts-intake/verified_wheelhouse/annotated_doc-0.0.7-py3-none-any.whl (from -r requirements-v0.1.lock (line 1))
+Processing /workspace/aqts-intake/verified_wheelhouse/annotated_types-0.8.0-py3-none-any.whl (from -r requirements-v0.1.lock (line 2))
+Processing /workspace/aqts-intake/verified_wheelhouse/anyio-4.16.0-py3-none-any.whl (from -r requirements-v0.1.lock (line 3))
+Processing /workspace/aqts-intake/verified_wheelhouse/ast_serialize-0.13.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from -r requirements-v0.1.lock (line 4))
+Processing /workspace/aqts-intake/verified_wheelhouse/backtesting-0.6.6-py3-none-any.whl (from -r requirements-v0.1.lock (line 5))
+Processing /workspace/aqts-intake/verified_wheelhouse/bokeh-3.9.2-py3-none-any.whl (from -r requirements-v0.1.lock (line 6))
+Processing /workspace/aqts-intake/verified_wheelhouse/certifi-2026.11.20-py3-none-any.whl (from -r requirements-v0.1.lock (line 7))
+Processing /workspace/aqts-intake/verified_wheelhouse/click-8.5.1-py3-none-any.whl (from -r requirements-v0.1.lock (line 8))
+Processing /workspace/aqts-intake/verified_wheelhouse/contourpy-1.3.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from -r requirements-v0.1.lock (line 10))
+Processing /workspace/aqts-intake/verified_wheelhouse/duckdb-2.0.1-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from -r requirements-v0.1.lock (line 11))
+Processing /workspace/aqts-intake/verified_wheelhouse/fastapi-0.165.0-py3-none-any.whl (from -r requirements-v0.1.lock (line 12))
+Processing /workspace/aqts-intake/verified_wheelhouse/h11-0.16.0-py3-none-any.whl (from -r requirements-v0.1.lock (line 13))
+Processing /workspace/aqts-intake/verified_wheelhouse/httpcore-1.0.9-py3-none-any.whl (from -r requirements-v0.1.lock (line 14))
+Processing /workspace/aqts-intake/verified_wheelhouse/httpx-0.29.0-py3-none-any.whl (from -r requirements-v0.1.lock (line 15))
+Processing /workspace/aqts-intake/verified_wheelhouse/idna-3.20-py3-none-any.whl (from -r requirements-v0.1.lock (line 16))
+Processing /workspace/aqts-intake/verified_wheelhouse/iniconfig-2.3.1-py3-none-any.whl (from -r requirements-v0.1.lock (line 17))
+Processing /workspace/aqts-intake/verified_wheelhouse/jinja2-3.1.6-py3-none-any.whl (from -r requirements-v0.1.lock (line 18))
+Processing /workspace/aqts-intake/verified_wheelhouse/librt-0.17.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r requirements-v0.1.lock (line 19))
+Processing /workspace/aqts-intake/verified_wheelhouse/markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r requirements-v0.1.lock (line 20))
+Processing /workspace/aqts-intake/verified_wheelhouse/mypy-2.4.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r requirements-v0.1.lock (line 21))
+Processing /workspace/aqts-intake/verified_wheelhouse/mypy_extensions-1.2.0-py3-none-any.whl (from -r requirements-v0.1.lock (line 22))
+Processing /workspace/aqts-intake/verified_wheelhouse/narwhals-2.30.0-py3-none-any.whl (from -r requirements-v0.1.lock (line 23))
+Processing /workspace/aqts-intake/verified_wheelhouse/numpy-2.4.6-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from -r requirements-v0.1.lock (line 24))
+Processing /workspace/aqts-intake/verified_wheelhouse/opentelemetry_api-1.45.3-py3-none-any.whl (from -r requirements-v0.1.lock (line 25))
+Processing /workspace/aqts-intake/verified_wheelhouse/packaging-26.4-py3-none-any.whl (from -r requirements-v0.1.lock (line 26))
+Processing /workspace/aqts-intake/verified_wheelhouse/pandas-3.1.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (from -r requirements-v0.1.lock (line 27))
+Processing /workspace/aqts-intake/verified_wheelhouse/pathspec-1.1.1-py3-none-any.whl (from -r requirements-v0.1.lock (line 28))
+Processing /workspace/aqts-intake/verified_wheelhouse/pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from -r requirements-v0.1.lock (line 29))
+Processing /workspace/aqts-intake/verified_wheelhouse/plotly-7.2.0-py3-none-any.whl (from -r requirements-v0.1.lock (line 30))
+Processing /workspace/aqts-intake/verified_wheelhouse/pluggy-1.7.0-py3-none-any.whl (from -r requirements-v0.1.lock (line 31))
+Processing /workspace/aqts-intake/verified_wheelhouse/pyarrow-26.0.0-cp312-cp312-manylinux_2_28_x86_64.whl (from -r requirements-v0.1.lock (line 32))
+Processing /workspace/aqts-intake/verified_wheelhouse/pydantic-2.14.4-py3-none-any.whl (from -r requirements-v0.1.lock (line 33))
+Processing /workspace/aqts-intake/verified_wheelhouse/pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from -r requirements-v0.1.lock (line 34))
+Processing /workspace/aqts-intake/verified_wheelhouse/pygments-2.21.0-py3-none-any.whl (from -r requirements-v0.1.lock (line 35))
+Processing /workspace/aqts-intake/verified_wheelhouse/pytest-9.2.0-py3-none-any.whl (from -r requirements-v0.1.lock (line 36))
+Processing /workspace/aqts-intake/verified_wheelhouse/python_dateutil-4.0.0-py3-none-any.whl (from -r requirements-v0.1.lock (line 37))
+Processing /workspace/aqts-intake/verified_wheelhouse/pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r requirements-v0.1.lock (line 38))
+Processing /workspace/aqts-intake/verified_wheelhouse/ruff-0.17.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from -r requirements-v0.1.lock (line 39))
+Processing /workspace/aqts-intake/verified_wheelhouse/starlette-1.10.0-py3-none-any.whl (from -r requirements-v0.1.lock (line 40))
+Processing /workspace/aqts-intake/verified_wheelhouse/tornado-6.6.1-cp311-abi3-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (from -r requirements-v0.1.lock (line 41))
+Processing /workspace/aqts-intake/verified_wheelhouse/typing_extensions-4.16.0-py3-none-any.whl (from -r requirements-v0.1.lock (line 42))
+Processing /workspace/aqts-intake/verified_wheelhouse/typing_inspection-0.4.5-py3-none-any.whl (from -r requirements-v0.1.lock (line 43))
+Processing /workspace/aqts-intake/verified_wheelhouse/tzdata-2026.6-py2.py3-none-any.whl (from -r requirements-v0.1.lock (line 44))
+Processing /workspace/aqts-intake/verified_wheelhouse/uvicorn-0.55.0-py3-none-any.whl (from -r requirements-v0.1.lock (line 45))
+Processing /workspace/aqts-intake/verified_wheelhouse/xyzservices-2026.9.1-py3-none-any.whl (from -r requirements-v0.1.lock (line 46))
+Installing collected packages: xyzservices, tzdata, typing-extensions, tornado, ruff, pyyaml, pygments, pyarrow, pluggy, pillow, pathspec, packaging, numpy, narwhals, mypy-extensions, markupsafe, iniconfig, idna, h11, duckdb, click, certifi, ast-serialize, annotated-types, annotated-doc, uvicorn, typing-inspection, python-dateutil, pytest, pydantic-core, plotly, opentelemetry-api, librt, jinja2, httpcore, contourpy, anyio, starlette, pydantic, pandas, mypy, httpx, bokeh, fastapi, backtesting
+Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 ast-serialize-0.13.1 backtesting-0.6.6 bokeh-3.9.2 certifi-2026.11.20 click-8.5.1 contourpy-1.3.3 duckdb-2.0.1 fastapi-0.165.0 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.20 iniconfig-2.3.1 jinja2-3.1.6 librt-0.17.0 markupsafe-3.0.4 mypy-2.4.1 mypy-extensions-1.2.0 narwhals-2.30.0 numpy-2.4.6 opentelemetry-api-1.45.3 packaging-26.4 pandas-3.1.2 pathspec-1.1.1 pillow-13.0.0 plotly-7.2.0 pluggy-1.7.0 pyarrow-26.0.0 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pytest-9.2.0 python-dateutil-4.0.0 pyyaml-6.0.4 ruff-0.17.6 starlette-1.10.0 tornado-6.6.1 typing-extensions-4.16.0 typing-inspection-0.4.5 tzdata-2026.6 uvicorn-0.55.0 xyzservices-2026.9.1
+No broken requirements found.
+=== AQTS Doctor v3.0.0-rc1 (PASS) ===
+[PASS] read_only_config: v0_1_readonly.yaml
+[PASS] python_version: 3.12.14 (requires >=3.12)
+[PASS] core_dependencies: all 10 core libraries importable
+[PASS] zero_cdn_static_assets: 0 external URLs in apps/web/static
+[PASS] disk_space: 4799.3 MB free at workspace
+[PASS] non_cloud_sync_path: safe local path
+[PASS] localhost_port_8010: free (ready to bind 127.0.0.1)

@@ -1,0 +1,22 @@
+{
+  "environment": "Codex Cloud",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "architecture": "x86_64",
+  "cpu": "AMD EPYC 9V74",
+  "affinity": 3,
+  "cgroup_cpu_quota": 2,
+  "cgroup_memory_bytes": 8589934592,
+  "free_disk_bytes": 7022587904,
+  "python": "3.12.14",
+  "git": "2.56.1",
+  "node": "24.22.3",
+  "docker_daemon": "29.9.2",
+  "powershell": null,
+  "browser": "Chromium 156.0.8078.79",
+  "automation": "Playwright",
+  "network": "PyPI and HKEX reachable; isolated tests use unshare -Urn with loopback only",
+  "drive_read": true,
+  "drive_write": true,
+  "worktree": "/workspace/AI-Quantitative-Trading-System",
+  "report_checksum": "b560fe1ed912cea9d872dca6dc921a7f1a7b8f1a7fd1782941ff26c26e72a5d3"
+}

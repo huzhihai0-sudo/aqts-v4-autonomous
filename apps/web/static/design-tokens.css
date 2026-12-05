@@ -1,0 +1,248 @@
+/* ==========================================================================
+   AQTS — Liquid Glass Quantitative Research Terminal
+   Design Tokens (Apple HIG / macOS + Financial Semantics)
+   Zero External Dependencies / Zero CDN
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI",
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  /* Type Scale */
+  --text-page-title: 1.75rem;   /* 28px */
+  --text-kpi-hero: 1.875rem;    /* 30px */
+  --text-section: 1.0625rem;    /* 17px */
+  --text-body: 0.875rem;        /* 14px */
+  --text-table: 0.8125rem;      /* 13px */
+  --text-caption: 0.75rem;      /* 12px */
+
+  /* Spacing Scale (4px base unit) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+
+  /* Radius Scale */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* Layout Dimensions */
+  --sidebar-width: 236px;
+  --sidebar-collapsed-width: 68px;
+  --toolbar-height: 58px;
+
+  /* Motion (120–240ms Apple HIG restrained transitions) */
+  --ease-apple: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 140ms;
+  --dur-base: 200ms;
+  --dur-slow: 240ms;
+
+  /* Light Mode Palette (Verified >= 4.5:1 WCAG AA text contrast) */
+  --bg-page: #F5F5F7;
+  --bg-surface: #FFFFFF;
+  --bg-surface-secondary: #F0F0F4;
+  --bg-surface-hover: #E8E8ED;
+  --bg-input: #FFFFFF;
+  --bg-canvas: #FFFFFF;
+
+  --text-primary: #1D1D1F;
+  --text-secondary: #515154;     /* 7.7:1 on #FFFFFF, 7.0:1 on #F5F5F7 */
+  --text-tertiary: #636366;      /* 5.9:1 on #FFFFFF, 5.4:1 on #F5F5F7 */
+  --text-on-accent: #FFFFFF;
+
+  --accent: #0066CC;             /* 5.5:1 on #FFFFFF for text/links */
+  --accent-bg: #007AFF;          /* Prominent action button fill */
+  --accent-bg-hover: #0066D6;
+  --accent-soft: rgba(0, 122, 255, 0.11);
+
+  --border-subtle: rgba(29, 29, 31, 0.09);
+  --border-strong: rgba(29, 29, 31, 0.16);
+  --divider: rgba(29, 29, 31, 0.08);
+
+  /* Liquid Glass — Strictly Functional Layer Only */
+  --glass-bg: rgba(250, 250, 252, 0.76);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.84);
+  --glass-solid-fallback: #F7F7FA;
+  --glass-border: rgba(29, 29, 31, 0.1);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --glass-blur: 24px;
+  --glass-saturate: 1.4;
+  --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+
+  /* Card Elevation (Opaque Content Layer) */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
+  --shadow-modal: 0 20px 56px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
+
+  /* Status Semantics (Light Mode — High Contrast) */
+  --status-ok: #137A3A;
+  --status-ok-bg: rgba(19, 122, 58, 0.11);
+  --status-warn: #A85500;
+  --status-warn-bg: rgba(217, 119, 6, 0.12);
+  --status-danger: #C92A2A;
+  --status-danger-bg: rgba(201, 42, 42, 0.11);
+  --status-info: #0066CC;
+  --status-info-bg: rgba(0, 102, 204, 0.11);
+
+  /* Financial Semantics (Default: Green Up / Red Down) */
+  --fin-green: #137A3A;
+  --fin-green-bg: rgba(19, 122, 58, 0.12);
+  --fin-red: #C92A2A;
+  --fin-red-bg: rgba(201, 42, 42, 0.12);
+  --color-up: var(--fin-green);
+  --color-up-bg: var(--fin-green-bg);
+  --color-down: var(--fin-red);
+  --color-down-bg: var(--fin-red-bg);
+
+  /* Chart Palette */
+  --chart-grid: rgba(29, 29, 31, 0.08);
+  --chart-axis: #515154;
+  --chart-crosshair: rgba(29, 29, 31, 0.35);
+  --chart-ma10: #D97706;
+  --chart-ma30: #0066CC;
+  --chart-bb: #7C3AED;
+  --chart-sr-high: #B45309;
+  --chart-sr-low: #0F766E;
+  --chart-rsi: #7C3AED;
+  --chart-macd: #0066CC;
+  --chart-macd-sig: #D97706;
+  --chart-volume: rgba(29, 29, 31, 0.16);
+}
+
+/* Dark Mode Palette (Apple macOS Dark Appearance) */
+[data-theme="dark"] {
+  --bg-page: #111113;
+  --bg-surface: #1C1C1E;
+  --bg-surface-secondary: #252527;
+  --bg-surface-hover: #2E2E32;
+  --bg-input: #252527;
+  --bg-canvas: #161618;
+
+  --text-primary: #F5F5F7;
+  --text-secondary: #B4B4BC;     /* 8.8:1 on #1C1C1E */
+  --text-tertiary: #9898A0;      /* 6.1:1 on #1C1C1E */
+  --text-on-accent: #FFFFFF;
+
+  --accent: #409CFF;             /* 6.8:1 on #1C1C1E */
+  --accent-bg: #0A84FF;
+  --accent-bg-hover: #2693FF;
+  --accent-soft: rgba(10, 132, 255, 0.18);
+
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --divider: rgba(255, 255, 255, 0.08);
+
+  --glass-bg: rgba(24, 24, 27, 0.76);
+  --glass-bg-elevated: rgba(32, 32, 36, 0.86);
+  --glass-solid-fallback: #1A1A1D;
+  --glass-border: rgba(255, 255, 255, 0.11);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.22);
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.65), 0 2px 10px rgba(0, 0, 0, 0.4);
+
+  --status-ok: #32D74B;
+  --status-ok-bg: rgba(50, 215, 75, 0.16);
+  --status-warn: #FF9F0A;
+  --status-warn-bg: rgba(255, 159, 10, 0.18);
+  --status-danger: #FF5A52;
+  --status-danger-bg: rgba(255, 90, 82, 0.18);
+  --status-info: #409CFF;
+  --status-info-bg: rgba(64, 156, 255, 0.16);
+
+  --fin-green: #32D74B;
+  --fin-green-bg: rgba(50, 215, 75, 0.16);
+  --fin-red: #FF5A52;
+  --fin-red-bg: rgba(255, 90, 82, 0.16);
+
+  --chart-grid: rgba(255, 255, 255, 0.07);
+  --chart-axis: #A1A1AA;
+  --chart-crosshair: rgba(245, 245, 247, 0.42);
+  --chart-ma10: #FBBF24;
+  --chart-ma30: #409CFF;
+  --chart-bb: #A78BFA;
+  --chart-sr-high: #F59E0B;
+  --chart-sr-low: #2DD4BF;
+  --chart-rsi: #A78BFA;
+  --chart-macd: #409CFF;
+  --chart-macd-sig: #FBBF24;
+  --chart-volume: rgba(245, 245, 247, 0.15);
+}
+
+/* Red Up / Green Down (CN / HK Convention) */
+[data-color-scheme="red-up"] {
+  --color-up: var(--fin-red);
+  --color-up-bg: var(--fin-red-bg);
+  --color-down: var(--fin-green);
+  --color-down-bg: var(--fin-green-bg);
+}
+
+/* Reduced Transparency (User Setting or OS Preference) */
+[data-reduce-transparency="true"] {
+  --glass-bg: var(--glass-solid-fallback);
+  --glass-bg-elevated: var(--bg-surface);
+  --glass-blur: 0px;
+  --glass-saturate: 1;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme="dark"] {
+    --glass-bg: var(--glass-solid-fallback);
+    --glass-bg-elevated: var(--bg-surface);
+    --glass-blur: 0px;
+    --glass-saturate: 1;
+  }
+}
+
+/* Increased Contrast Support */
+@media (prefers-contrast: more) {
+  :root {
+    --border-subtle: rgba(29, 29, 31, 0.28);
+    --border-strong: rgba(29, 29, 31, 0.45);
+    --glass-bg: var(--bg-surface);
+  }
+  [data-theme="dark"] {
+    --border-subtle: rgba(255, 255, 255, 0.28);
+    --border-strong: rgba(255, 255, 255, 0.48);
+    --glass-bg: var(--bg-surface);
+  }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Fallback for browsers without backdrop-filter */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root,
+  [data-theme="dark"] {
+    --glass-bg: var(--glass-solid-fallback);
+    --glass-bg-elevated: var(--bg-surface);
+  }
+}

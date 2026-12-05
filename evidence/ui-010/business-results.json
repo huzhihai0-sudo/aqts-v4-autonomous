@@ -1,0 +1,43 @@
+{
+  "backtest": {
+    "nav": "11375.53",
+    "filled": 2,
+    "drawdown_pct": "-0.7583",
+    "run_id": "RUN-20261204141017-001"
+  },
+  "portfolio": [
+    {
+      "SYN_AAPL.US": "0.250000",
+      "SYN_MSFT.US": "0.250000",
+      "SYN_SPY.US": "0.250000"
+    },
+    "0.250000",
+    "8.73"
+  ],
+  "restored_table_rows": {
+    "schema_migrations": 1,
+    "watchlist": 8,
+    "experiments": 5,
+    "ai_research_runs": 2,
+    "portfolio_runs": 1,
+    "scheduler_jobs": 1,
+    "risk_audit_log": 0,
+    "sqlite_sequence": 1,
+    "account_state": 1,
+    "positions": 1,
+    "position_cost_basis": 1,
+    "order_intents": 1,
+    "event_log": 2
+  },
+  "pages": 10,
+  "formats": [
+    "csv",
+    "json",
+    "parquet"
+  ],
+  "restored_files": 9,
+  "chrome": "156.0.8078.79",
+  "page_errors": [],
+  "external_requests": [],
+  "restart_persistence": true
+}

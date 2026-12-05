@@ -1,0 +1,9 @@
+{
+  "run_id": "BT-POC-001",
+  "execution_policy": "T_CLOSE_TO_NEXT_OPEN",
+  "initial_cash": "10000.00",
+  "final_cash": "9721.70",
+  "final_nav": "9721.70",
+  "max_accounting_error": "0.00",
+  "trade_count": 2
+}

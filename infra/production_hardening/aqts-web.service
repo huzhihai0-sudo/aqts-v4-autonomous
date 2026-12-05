@@ -1,0 +1,35 @@
+[Unit]
+Description=AQTS V2 Web & Research API (Non-Root Hardened Candidate)
+After=network-online.target aqts-quote-sidecar.service
+Wants=aqts-quote-sidecar.service
+
+[Service]
+Type=simple
+User=aqts
+Group=aqts
+WorkingDirectory=/opt/aqts/repo
+Environment="HOME=/tmp"
+Environment="PYTHONPATH=/opt/aqts/repo/packages/core/src:/opt/aqts/repo/packages/data_engine/src:/opt/aqts/repo/packages/strategy_engine/src:/opt/aqts/repo/packages/backtest_engine/src:/opt/aqts/repo/packages/portfolio/src:/opt/aqts/repo/packages/governance_risk_os/src:/opt/aqts/repo/packages/research_os/src:/opt/aqts/repo/packages/trading_os/src:/opt/aqts/repo/packages/broker_adapters/src:/opt/aqts/repo/apps/api/src"
+Environment="AQTS_STATE_DIR=/var/lib/aqts"
+Environment="AQTS_RUNTIME_MODE=SHADOW_ONLINE"
+Environment="AQTS_QUOTE_SIDECAR_URL=http://127.0.0.1:8012"
+Environment="AQTS_ISOLATED_ENVS_DIR=/opt/aqts/isolated_envs"
+EnvironmentFile=-/etc/aqts/aqts-web.env
+ExecStart=/opt/aqts/venv_web/bin/python -m uvicorn aqts_api.app:create_app --factory --host 127.0.0.1 --port 8010
+Restart=on-failure
+RestartSec=3
+
+# Hardening Sandbox (BLK-04)
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/opt/aqts /etc/aqts
+ReadWritePaths=/var/lib/aqts
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+MemoryMax=1536M
+CPUQuota=200%
+
+[Install]
+WantedBy=multi-user.target

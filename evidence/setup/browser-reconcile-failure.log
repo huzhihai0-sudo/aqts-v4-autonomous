@@ -1,0 +1,10 @@
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+http://127.0.0.1:8010
+Traceback (most recent call last):
+  File "/workspace/aqts-intake/browser_acceptance.py", line 124, in <module>
+    rec=click("#btn-sim-reconcile","/api/sim/reconcile")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/aqts-intake/browser_acceptance.py", line 42, in click
+    assert resp.ok, (path, resp.status, resp.text())
+           ^^^^^^^
+AssertionError: ('/api/sim/reconcile', 500, 'Internal Server Error')

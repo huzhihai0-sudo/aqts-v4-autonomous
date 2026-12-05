@@ -1,0 +1,30 @@
+[Unit]
+Description=AQTS V2 Read-Only Quote Sidecar (Non-Root Hardened Candidate)
+After=network-online.target
+
+[Service]
+Type=simple
+User=aqts
+Group=aqts
+WorkingDirectory=/etc/aqts
+Environment="HOME=/tmp"
+Environment="PYTHONUNBUFFERED=1"
+Environment="LONGBRIDGE_PAPERTRADING=true"
+EnvironmentFile=-/etc/aqts/longbridge_paper.env
+ExecStart=/opt/aqts/venv_sidecar/bin/python /etc/aqts/quote_feed_sidecar.py
+Restart=on-failure
+RestartSec=5
+
+# Hardening Sandbox (BLK-04)
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/opt/aqts /etc/aqts
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+MemoryMax=512M
+CPUQuota=100%
+
+[Install]
+WantedBy=multi-user.target

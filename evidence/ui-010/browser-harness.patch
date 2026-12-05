@@ -1,0 +1,45 @@
+--- a/evidence/setup/browser_acceptance.py
++++ b/evidence/setup/browser_acceptance.py
+@@ -16,7 +16,7 @@
+ from playwright.sync_api import sync_playwright
+ 
+ root = Path.cwd()
+-out = root / "evidence/setup/browser"
++out = root / "evidence/ui-010/business"
+ out.mkdir(parents=True, exist_ok=True)
+ url = "http://127.0.0.1:" + os.environ["AQTS_PORT"]
+ venv = root / ".venv/bin/python"
+@@ -98,7 +98,7 @@
+     snap("data_lake")
+     assert get("/api/data/lake/symbols")["integrity_ok"]
+     nav("market")
+-    page.wait_for_selector("#mkt-meta .badge")
++    page.wait_for_selector("#mkt-origin-banner")
+     page.select_option("#mkt-sym", symbols["csv"])
+     page.fill("#mkt-start", rows[2]["date"])
+     page.fill("#mkt-end", rows[5]["date"])
+@@ -108,8 +108,8 @@
+         filtered,
+         rows[2:6],
+     )
+-    page.hover("#canvas-price")
+-    assert "收" in page.get_attribute("#canvas-price", "title")
++    page.hover("#canvas-kline")
++    assert "收" in page.get_attribute("#canvas-kline", "title")
+     snap("market")
+     nav("backtest")
+     page.fill("#bt-syms", symbols["csv"])
+@@ -124,11 +124,11 @@
+     nav_end = cash + qty * Decimal(str(rows[-1]["close"]))
+     assert abs(nav_end - Decimal(bt["metrics"]["final_nav"])) <= Decimal("0.01")
+     assert Decimal(str(bt["series"]["nav"][-1])) == Decimal(bt["metrics"]["final_nav"])
+-    candle = page.locator("#bt-candles")
++    candle = page.locator("#bt-kl-canvas")
+     rect = candle.bounding_box()
+     fill = fills[0]
+     idx = [b["date"] for b in bt["series"]["primary_bars"]].index(fill["fill_date"])
+-    candle.hover(position={"x": 60 + (idx + 0.5) * (rect["width"] - 80) / 45, "y": 100})
++    candle.hover(position={"x": 64 + (idx + 0.5) * (rect["width"] - 80) / 45, "y": 100})
+     assert fill["fill_price"] in candle.get_attribute("title")
+     metrics["backtest"] = {
+         "nav": str(nav_end),

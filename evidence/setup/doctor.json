@@ -1,0 +1,43 @@
+{
+  "timestamp_utc": "2026-12-04T08:52:01.298212+00:00",
+  "version": "3.0.0-rc1",
+  "overall_status": "PASS",
+  "cpu_count": 3,
+  "checks": [
+    {
+      "name": "read_only_config",
+      "ok": true,
+      "detail": "v0_1_readonly.yaml"
+    },
+    {
+      "name": "python_version",
+      "ok": true,
+      "detail": "3.12.14 (requires >=3.12)"
+    },
+    {
+      "name": "core_dependencies",
+      "ok": true,
+      "detail": "all 10 core libraries importable"
+    },
+    {
+      "name": "zero_cdn_static_assets",
+      "ok": true,
+      "detail": "0 external URLs in apps/web/static"
+    },
+    {
+      "name": "disk_space",
+      "ok": true,
+      "detail": "2926.1 MB free at workspace"
+    },
+    {
+      "name": "non_cloud_sync_path",
+      "ok": true,
+      "detail": "safe local path"
+    },
+    {
+      "name": "localhost_port_8010",
+      "ok": true,
+      "detail": "free (ready to bind 127.0.0.1)"
+    }
+  ]
+}

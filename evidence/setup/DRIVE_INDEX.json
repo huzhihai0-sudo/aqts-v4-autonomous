@@ -1,0 +1,1226 @@
+[
+  {
+    "id": "1OAq-5Awm4LW5DWbEw03x7VTcdJoxnrTb",
+    "path": "AQTS_audit_second_001_package.zip",
+    "mime_type": "application/zip",
+    "size": "262221",
+    "modified_time": "2026-12-03T00:53:31.774Z",
+    "url": "https://drive.google.com/file/d/1OAq-5Awm4LW5DWbEw03x7VTcdJoxnrTb/view?usp=drivesdk"
+  },
+  {
+    "id": "1ODuDDf0QETXFXI13C2AAwYyK72mI4OWuzatxGa_HZ5o",
+    "path": "AI_QUICK_HANDOFF_V3_RC1.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2998",
+    "modified_time": "2026-12-02T16:05:17.698Z",
+    "url": "https://docs.google.com/document/d/1ODuDDf0QETXFXI13C2AAwYyK72mI4OWuzatxGa_HZ5o/edit?usp=drivesdk"
+  },
+  {
+    "id": "1zz3w9KNt2KebMKPXf4JCDTnFKzk7Z6FKdXxg2gC2ouc",
+    "path": "CURRENT_BASELINE_007.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2565",
+    "modified_time": "2026-12-02T16:05:12.108Z",
+    "url": "https://docs.google.com/document/d/1zz3w9KNt2KebMKPXf4JCDTnFKzk7Z6FKdXxg2gC2ouc/edit?usp=drivesdk"
+  },
+  {
+    "id": "1uAI5RyfAEi8j-lz3ooayUjjQwGMw7Sib",
+    "path": "AQTS_RELEASE_CANDIDATE.zip",
+    "mime_type": "application/zip",
+    "size": "385497",
+    "modified_time": "2026-12-02T16:04:59.983Z",
+    "url": "https://drive.google.com/file/d/1uAI5RyfAEi8j-lz3ooayUjjQwGMw7Sib/view?usp=drivesdk"
+  },
+  {
+    "id": "1h5JqJ_LI_H9ebilCTICi7BkKwcWZLAnWr9kOzKUGKm4",
+    "path": "CURRENT_BASELINE_006.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2370",
+    "modified_time": "2026-12-02T14:25:57.747Z",
+    "url": "https://docs.google.com/document/d/1h5JqJ_LI_H9ebilCTICi7BkKwcWZLAnWr9kOzKUGKm4/edit?usp=drivesdk"
+  },
+  {
+    "id": "1MKtB5vYM5y0c6K9jQEV5Mfi9vLOz_Dqxk0nR71IU7qM",
+    "path": "SESSION_HANDOFF_2026-12-02.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "14320",
+    "modified_time": "2026-12-02T13:59:40.058Z",
+    "url": "https://docs.google.com/document/d/1MKtB5vYM5y0c6K9jQEV5Mfi9vLOz_Dqxk0nR71IU7qM/edit?usp=drivesdk"
+  },
+  {
+    "id": "1WPryg1xAoDiv7u07e-qGVJO3Y7DxZxe5_cMg59apSA0",
+    "path": "CURRENT_BASELINE_005.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2427",
+    "modified_time": "2026-12-02T13:53:34.913Z",
+    "url": "https://docs.google.com/document/d/1WPryg1xAoDiv7u07e-qGVJO3Y7DxZxe5_cMg59apSA0/edit?usp=drivesdk"
+  },
+  {
+    "id": "1IaN-uWFc_-u5jUomjJFwGUpvt8-misnCJQkjZ2sBfLI",
+    "path": "CURRENT_BASELINE_004.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2775",
+    "modified_time": "2026-12-02T13:33:12.636Z",
+    "url": "https://docs.google.com/document/d/1IaN-uWFc_-u5jUomjJFwGUpvt8-misnCJQkjZ2sBfLI/edit?usp=drivesdk"
+  },
+  {
+    "id": "1AQ6esjTrh8m_x_RJeqpdUDBBCSYF7lYR3NsMCN-094g",
+    "path": "CURRENT_BASELINE.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2759",
+    "modified_time": "2026-12-02T13:18:33.926Z",
+    "url": "https://docs.google.com/document/d/1AQ6esjTrh8m_x_RJeqpdUDBBCSYF7lYR3NsMCN-094g/edit?usp=drivesdk"
+  },
+  {
+    "id": "1U8c5B6oQ013mJRsiQ8ATo2jB37hutrMLBwoYKlWFhM4",
+    "path": "SYNC_PATCH_V2.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "5979",
+    "modified_time": "2026-12-02T13:07:09.277Z",
+    "url": "https://docs.google.com/document/d/1U8c5B6oQ013mJRsiQ8ATo2jB37hutrMLBwoYKlWFhM4/edit?usp=drivesdk"
+  },
+  {
+    "id": "14LeQRPIeQ72mjk3j8bwdTnfNzNmKNQ69OcpiyuJaMsg",
+    "path": "TAKEOVER_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "6536",
+    "modified_time": "2026-12-02T13:07:09.219Z",
+    "url": "https://docs.google.com/document/d/14LeQRPIeQ72mjk3j8bwdTnfNzNmKNQ69OcpiyuJaMsg/edit?usp=drivesdk"
+  },
+  {
+    "id": "1CiobJ4Kv3IRPM4h4YIpwYc_n4_SZUY95",
+    "path": "SYNC_STATUS.md",
+    "mime_type": "text/markdown",
+    "size": "1409",
+    "modified_time": "2026-12-02T12:22:04.354Z",
+    "url": "https://docs.google.com/document/d/1CiobJ4Kv3IRPM4h4YIpwYc_n4_SZUY95/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1LKaEKL9batXs5MeGA1c8uY6WG4CRVipi",
+    "path": "FILE_MANIFEST.json",
+    "mime_type": "application/json",
+    "size": "14332",
+    "modified_time": "2026-12-02T12:21:57.176Z",
+    "url": "https://drive.google.com/file/d/1LKaEKL9batXs5MeGA1c8uY6WG4CRVipi/view?usp=drivesdk"
+  },
+  {
+    "id": "1Jhzt5e8yxMVwZfVEZ1XgHZ7WOymcWhe3",
+    "path": "PROJECT_INDEX.md",
+    "mime_type": "text/markdown",
+    "size": "3459",
+    "modified_time": "2026-12-02T12:19:39.205Z",
+    "url": "https://docs.google.com/document/d/1Jhzt5e8yxMVwZfVEZ1XgHZ7WOymcWhe3/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1f-ow58iIdHedcJ8qcVN9D9aN-p2UhWHv",
+    "path": "SYNC_PROTOCOL.md",
+    "mime_type": "text/markdown",
+    "size": "3335",
+    "modified_time": "2026-12-02T10:17:18.926Z",
+    "url": "https://docs.google.com/document/d/1f-ow58iIdHedcJ8qcVN9D9aN-p2UhWHv/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1e2KJxGuCNVmnL-YpJgbcMg0jzadPeRNP",
+    "path": "START_HERE.md",
+    "mime_type": "text/markdown",
+    "size": "1563",
+    "modified_time": "2026-12-02T10:17:12.873Z",
+    "url": "https://docs.google.com/document/d/1e2KJxGuCNVmnL-YpJgbcMg0jzadPeRNP/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1BAjr1F2FxsFMGkMTJ-u4D6Mrfq0qQl9W",
+    "path": "README.md",
+    "mime_type": "text/markdown",
+    "size": "726",
+    "modified_time": "2026-12-02T10:17:06.240Z",
+    "url": "https://docs.google.com/document/d/1BAjr1F2FxsFMGkMTJ-u4D6Mrfq0qQl9W/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1pwv0NeZiT7HktKPVg1NGfSnUEjmuYxTL",
+    "path": "AGENTS.md",
+    "mime_type": "text/markdown",
+    "size": "1988",
+    "modified_time": "2026-12-02T09:57:06.418Z",
+    "url": "https://docs.google.com/document/d/1pwv0NeZiT7HktKPVg1NGfSnUEjmuYxTL/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1dTU8ALAW-QjAYuhlk7NntOx4NEOHjhmn",
+    "path": "09_项目历史快照",
+    "mime_type": "application/vnd.google-apps.folder",
+    "size": null,
+    "modified_time": "2026-12-02T09:47:28.020Z",
+    "url": "https://drive.google.com/drive/folders/1dTU8ALAW-QjAYuhlk7NntOx4NEOHjhmn"
+  },
+  {
+    "id": "1AJ2otONYRDV4e1Qgs_2DtesV3BYpRNQy",
+    "path": "08_阶段验收报告",
+    "mime_type": "application/vnd.google-apps.folder",
+    "size": null,
+    "modified_time": "2026-12-02T09:47:27.076Z",
+    "url": "https://drive.google.com/drive/folders/1AJ2otONYRDV4e1Qgs_2DtesV3BYpRNQy"
+  },
+  {
+    "id": "1Y7ajwbl6A_OK92VocxGVFY5SBoIMQLBC",
+    "path": "07_研究证据",
+    "mime_type": "application/vnd.google-apps.folder",
+    "size": null,
+    "modified_time": "2026-12-02T09:47:26.246Z",
+    "url": "https://drive.google.com/drive/folders/1Y7ajwbl6A_OK92VocxGVFY5SBoIMQLBC"
+  },
+  {
+    "id": "1l6KtPEcImMASQzCmUGbKnrgQFrKtgamW",
+    "path": "06_任务与进度管理",
+    "mime_type": "application/vnd.google-apps.folder",
+    "size": null,
+    "modified_time": "2026-12-02T09:47:25.287Z",
+    "url": "https://drive.google.com/drive/folders/1l6KtPEcImMASQzCmUGbKnrgQFrKtgamW"
+  },
+  {
+    "id": "16JNXIqqkq2gTJ6jCmEa9XBguIG7DCcXL",
+    "path": "05_开发部署与安全",
+    "mime_type": "application/vnd.google-apps.folder",
+    "size": null,
+    "modified_time": "2026-12-02T09:47:24.415Z",
+    "url": "https://drive.google.com/drive/folders/16JNXIqqkq2gTJ6jCmEa9XBguIG7DCcXL"
+  },
+  {
+    "id": "1qOf14ghcth7XUyCbd5ijf4kPeCyDHk29",
+    "path": "04_AI自主研究",
+    "mime_type": "application/vnd.google-apps.folder",
+    "size": null,
+    "modified_time": "2026-12-02T09:47:23.604Z",
+    "url": "https://drive.google.com/drive/folders/1qOf14ghcth7XUyCbd5ijf4kPeCyDHk29"
+  },
+  {
+    "id": "1MCJmU1FfbAWkPowvPuLmh5dt4pmNLkwO",
+    "path": "03_量化交易核心",
+    "mime_type": "application/vnd.google-apps.folder",
+    "size": null,
+    "modified_time": "2026-12-02T09:47:22.679Z",
+    "url": "https://drive.google.com/drive/folders/1MCJmU1FfbAWkPowvPuLmh5dt4pmNLkwO"
+  },
+  {
+    "id": "1jdDHJq69HP7GjNK9gBR5Tczzzq0gcKwR",
+    "path": "02_系统架构",
+    "mime_type": "application/vnd.google-apps.folder",
+    "size": null,
+    "modified_time": "2026-12-02T09:47:21.840Z",
+    "url": "https://drive.google.com/drive/folders/1jdDHJq69HP7GjNK9gBR5Tczzzq0gcKwR"
+  },
+  {
+    "id": "1TrhrTDM766NWH0Gm8uVS-LowNhqDoXVc",
+    "path": "01_项目总规划",
+    "mime_type": "application/vnd.google-apps.folder",
+    "size": null,
+    "modified_time": "2026-12-02T09:47:21.019Z",
+    "url": "https://drive.google.com/drive/folders/1TrhrTDM766NWH0Gm8uVS-LowNhqDoXVc"
+  },
+  {
+    "id": "1JhXajBW9j-QyZExoaggOmB44HjLSaHoK",
+    "path": "00_原始研究资料",
+    "mime_type": "application/vnd.google-apps.folder",
+    "size": null,
+    "modified_time": "2026-12-02T09:47:20.060Z",
+    "url": "https://drive.google.com/drive/folders/1JhXajBW9j-QyZExoaggOmB44HjLSaHoK"
+  },
+  {
+    "id": "1ch6tUxnpZTYrA0GJWTVjzHyQ_p3D8dPg",
+    "path": "WORKSPACE_PROFILE.md",
+    "mime_type": "text/markdown",
+    "size": "878",
+    "modified_time": "2026-12-02T09:45:55.865Z",
+    "url": "https://docs.google.com/document/d/1ch6tUxnpZTYrA0GJWTVjzHyQ_p3D8dPg/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1VxiFkVXNGuW3yYsz9urokA53In2U1GIB",
+    "path": "09_项目历史快照/SHA256SUMS_audit_003.txt",
+    "mime_type": "text/plain",
+    "size": "278",
+    "modified_time": "2026-12-03T01:18:16.551Z",
+    "url": "https://drive.google.com/file/d/1VxiFkVXNGuW3yYsz9urokA53In2U1GIB/view?usp=drivesdk"
+  },
+  {
+    "id": "1E-wPevw6lfoY5z2dgnLLK9EJhf80tc6r",
+    "path": "09_项目历史快照/audit_third_001.patch",
+    "mime_type": "text/x-patch",
+    "size": "73383",
+    "modified_time": "2026-12-03T01:18:13.606Z",
+    "url": "https://drive.google.com/file/d/1E-wPevw6lfoY5z2dgnLLK9EJhf80tc6r/view?usp=drivesdk"
+  },
+  {
+    "id": "1QATTS5ZnmwoSxBmkWj9oKgvp2luBFUqJ",
+    "path": "09_项目历史快照/AQTS_audit_third_001.bundle",
+    "mime_type": "application/octet-stream",
+    "size": "262937",
+    "modified_time": "2026-12-03T01:18:10.415Z",
+    "url": "https://drive.google.com/file/d/1QATTS5ZnmwoSxBmkWj9oKgvp2luBFUqJ/view?usp=drivesdk"
+  },
+  {
+    "id": "1sgK9gM1sguVWBg_WuFHmcXaz4GR8TDZe",
+    "path": "09_项目历史快照/SHA256SUMS_audit_002.txt",
+    "mime_type": "text/plain",
+    "size": "278",
+    "modified_time": "2026-12-03T00:53:32.093Z",
+    "url": "https://drive.google.com/file/d/1sgK9gM1sguVWBg_WuFHmcXaz4GR8TDZe/view?usp=drivesdk"
+  },
+  {
+    "id": "1PtjGNevOKbbQXxGWJC2JD7MILpW3czmq",
+    "path": "09_项目历史快照/AQTS_audit_second_001.bundle",
+    "mime_type": "text/plain",
+    "size": "238222",
+    "modified_time": "2026-12-03T00:53:31.777Z",
+    "url": "https://drive.google.com/file/d/1PtjGNevOKbbQXxGWJC2JD7MILpW3czmq/view?usp=drivesdk"
+  },
+  {
+    "id": "1IxGkfbvDnUuia7m4vV4nBAqq05RuzO8L",
+    "path": "09_项目历史快照/audit_second_001.patch",
+    "mime_type": "text/plain",
+    "size": "70985",
+    "modified_time": "2026-12-03T00:53:31.581Z",
+    "url": "https://drive.google.com/file/d/1IxGkfbvDnUuia7m4vV4nBAqq05RuzO8L/view?usp=drivesdk"
+  },
+  {
+    "id": "1QRpdJ4wYaTJi8LKpwDHchToOe13qg5W1",
+    "path": "09_项目历史快照/AI-Quantitative-Trading-System_snapshot007.bundle",
+    "mime_type": "text/plain",
+    "size": "211124",
+    "modified_time": "2026-12-02T16:05:09.295Z",
+    "url": "https://drive.google.com/file/d/1QRpdJ4wYaTJi8LKpwDHchToOe13qg5W1/view?usp=drivesdk"
+  },
+  {
+    "id": "1R1ZWtpalIulvvMp1mwiBt7LgOVdH-rQw",
+    "path": "09_项目历史快照/PROJECT_SNAPSHOT_007.zip",
+    "mime_type": "application/zip",
+    "size": "5178297",
+    "modified_time": "2026-12-02T16:05:03.869Z",
+    "url": "https://drive.google.com/file/d/1R1ZWtpalIulvvMp1mwiBt7LgOVdH-rQw/view?usp=drivesdk"
+  },
+  {
+    "id": "1VTbscnd7K9XkNpRTWiAKXGPvWVJrCXrN",
+    "path": "09_项目历史快照/SNAPSHOT_RECEIPT_007.json",
+    "mime_type": "application/json",
+    "size": "1073",
+    "modified_time": "2026-12-02T16:05:02.932Z",
+    "url": "https://drive.google.com/file/d/1VTbscnd7K9XkNpRTWiAKXGPvWVJrCXrN/view?usp=drivesdk"
+  },
+  {
+    "id": "12xK-ml0szZjgtluEcr6_zv4PretDMoEF",
+    "path": "09_项目历史快照/PROJECT_SNAPSHOT_006.zip",
+    "mime_type": "application/zip",
+    "size": "4983833",
+    "modified_time": "2026-12-02T14:26:20.915Z",
+    "url": "https://drive.google.com/file/d/12xK-ml0szZjgtluEcr6_zv4PretDMoEF/view?usp=drivesdk"
+  },
+  {
+    "id": "1uFBMzbi39tRxjRacCJJVJL7aeYJNrBFJ",
+    "path": "09_项目历史快照/AI-Quantitative-Trading-System_snapshot006.bundle",
+    "mime_type": "text/plain",
+    "size": "153365",
+    "modified_time": "2026-12-02T14:26:04.789Z",
+    "url": "https://drive.google.com/file/d/1uFBMzbi39tRxjRacCJJVJL7aeYJNrBFJ/view?usp=drivesdk"
+  },
+  {
+    "id": "1JAVTgi8CwN24-bIfKep7w7bRRs2en42F",
+    "path": "09_项目历史快照/SNAPSHOT_RECEIPT_006.json",
+    "mime_type": "application/json",
+    "size": "42215",
+    "modified_time": "2026-12-02T14:26:02.263Z",
+    "url": "https://drive.google.com/file/d/1JAVTgi8CwN24-bIfKep7w7bRRs2en42F/view?usp=drivesdk"
+  },
+  {
+    "id": "1rDzk_6rmmAfHvVHXQPXuqZT1lcEtxN2c",
+    "path": "09_项目历史快照/PROJECT_SNAPSHOT_005.zip",
+    "mime_type": "application/zip",
+    "size": "4927129",
+    "modified_time": "2026-12-02T13:54:38.376Z",
+    "url": "https://drive.google.com/file/d/1rDzk_6rmmAfHvVHXQPXuqZT1lcEtxN2c/view?usp=drivesdk"
+  },
+  {
+    "id": "15kKnXjtm2BIZTOs5O6fJS69vsJgII6Jb",
+    "path": "09_项目历史快照/AI-Quantitative-Trading-System_snapshot005.bundle",
+    "mime_type": "application/octet-stream",
+    "size": "82102",
+    "modified_time": "2026-12-02T13:54:21.675Z",
+    "url": "https://drive.google.com/file/d/15kKnXjtm2BIZTOs5O6fJS69vsJgII6Jb/view?usp=drivesdk"
+  },
+  {
+    "id": "1OvVMV-8LIMqyJ_TMY4f-zkrdlkQWu7qF",
+    "path": "09_项目历史快照/SNAPSHOT_RECEIPT_005.json",
+    "mime_type": "application/json",
+    "size": "34584",
+    "modified_time": "2026-12-02T13:54:21.398Z",
+    "url": "https://drive.google.com/file/d/1OvVMV-8LIMqyJ_TMY4f-zkrdlkQWu7qF/view?usp=drivesdk"
+  },
+  {
+    "id": "1WCnYdyObMk1LiWGfT21wu3s9w5y-LsAV",
+    "path": "09_项目历史快照/PROJECT_SNAPSHOT_004.zip",
+    "mime_type": "application/zip",
+    "size": "4876723",
+    "modified_time": "2026-12-02T13:33:47.768Z",
+    "url": "https://drive.google.com/file/d/1WCnYdyObMk1LiWGfT21wu3s9w5y-LsAV/view?usp=drivesdk"
+  },
+  {
+    "id": "1AXbs1tq10KgLhUnAgKfJJhRuf4rLrP-x",
+    "path": "09_项目历史快照/AI-Quantitative-Trading-System_snapshot004.bundle",
+    "mime_type": "text/plain",
+    "size": "48310",
+    "modified_time": "2026-12-02T13:33:40.659Z",
+    "url": "https://drive.google.com/file/d/1AXbs1tq10KgLhUnAgKfJJhRuf4rLrP-x/view?usp=drivesdk"
+  },
+  {
+    "id": "1jimyKP9iek4Rcozetk_8JQeG1j5FXsHJ",
+    "path": "09_项目历史快照/SNAPSHOT_RECEIPT_004.json",
+    "mime_type": "application/json",
+    "size": "29660",
+    "modified_time": "2026-12-02T13:33:39.416Z",
+    "url": "https://drive.google.com/file/d/1jimyKP9iek4Rcozetk_8JQeG1j5FXsHJ/view?usp=drivesdk"
+  },
+  {
+    "id": "1NwcOe9yjxxXS0DwHxQmeilHeAbQxoz_H",
+    "path": "09_项目历史快照/PROJECT_SNAPSHOT_003.zip",
+    "mime_type": "application/zip",
+    "size": "4833864",
+    "modified_time": "2026-12-02T13:18:41.572Z",
+    "url": "https://drive.google.com/file/d/1NwcOe9yjxxXS0DwHxQmeilHeAbQxoz_H/view?usp=drivesdk"
+  },
+  {
+    "id": "1nq3o98TA_EdenhehD9iyWlIQatsVj5Iq",
+    "path": "09_项目历史快照/AI-Quantitative-Trading-System_task001.bundle",
+    "mime_type": "text/plain",
+    "size": "24001",
+    "modified_time": "2026-12-02T13:18:39.929Z",
+    "url": "https://drive.google.com/file/d/1nq3o98TA_EdenhehD9iyWlIQatsVj5Iq/view?usp=drivesdk"
+  },
+  {
+    "id": "1f7-621O_BZJIlDYMF0sUxifxEggI7vOt",
+    "path": "09_项目历史快照/SNAPSHOT_RECEIPT_003.json",
+    "mime_type": "application/json",
+    "size": "25014",
+    "modified_time": "2026-12-02T13:18:39.788Z",
+    "url": "https://drive.google.com/file/d/1f7-621O_BZJIlDYMF0sUxifxEggI7vOt/view?usp=drivesdk"
+  },
+  {
+    "id": "1xv7PUsoLRI39AHlkHlYT-pT7jtW_uSiA",
+    "path": "09_项目历史快照/PROJECT_SNAPSHOT_002.zip",
+    "mime_type": "application/zip",
+    "size": "4794025",
+    "modified_time": "2026-12-02T13:07:19.438Z",
+    "url": "https://drive.google.com/file/d/1xv7PUsoLRI39AHlkHlYT-pT7jtW_uSiA/view?usp=drivesdk"
+  },
+  {
+    "id": "16PZ5tJUGbJt5-4-Uhb-xpDwo5LvWhZmp",
+    "path": "09_项目历史快照/SNAPSHOT_RECEIPT_002.json",
+    "mime_type": "application/json",
+    "size": "14800",
+    "modified_time": "2026-12-02T13:07:06.718Z",
+    "url": "https://drive.google.com/file/d/16PZ5tJUGbJt5-4-Uhb-xpDwo5LvWhZmp/view?usp=drivesdk"
+  },
+  {
+    "id": "1FZRgQWYZhQSSrJU27rivYAZ62_ZPmb65",
+    "path": "09_项目历史快照/SNAPSHOT_RECEIPT.json",
+    "mime_type": "application/json",
+    "size": "23600",
+    "modified_time": "2026-12-02T12:23:11.709Z",
+    "url": "https://drive.google.com/file/d/1FZRgQWYZhQSSrJU27rivYAZ62_ZPmb65/view?usp=drivesdk"
+  },
+  {
+    "id": "1MPquvrF989NTtdYG8NCJkvqw2GiIZ4du",
+    "path": "09_项目历史快照/PROJECT_SNAPSHOT_001.zip",
+    "mime_type": "application/zip",
+    "size": "1445217",
+    "modified_time": "2026-12-02T12:21:47.121Z",
+    "url": "https://drive.google.com/file/d/1MPquvrF989NTtdYG8NCJkvqw2GiIZ4du/view?usp=drivesdk"
+  },
+  {
+    "id": "1Id1drW7Y2KyoONT0aXv7v9wT2L2b44xE",
+    "path": "08_阶段验收报告/AUDIT3_VERIFICATION_REPORT.md",
+    "mime_type": "text/markdown",
+    "size": "22761",
+    "modified_time": "2026-12-03T01:18:06.800Z",
+    "url": "https://docs.google.com/document/d/1Id1drW7Y2KyoONT0aXv7v9wT2L2b44xE/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1bb5j5re_TCgBKFjslBGK1FHnVD79TNUrk-ffkYCWEKk",
+    "path": "08_阶段验收报告/AUDIT2_FINDINGS_REGISTER.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "13195",
+    "modified_time": "2026-12-03T00:53:33.443Z",
+    "url": "https://docs.google.com/document/d/1bb5j5re_TCgBKFjslBGK1FHnVD79TNUrk-ffkYCWEKk/edit?usp=drivesdk"
+  },
+  {
+    "id": "110OH4D94xLq8UzBFHlZhX1J7EB_VkG1pQqufPYnTJdE",
+    "path": "08_阶段验收报告/FINAL_RELEASE_REPORT_V3_RC1.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "4759",
+    "modified_time": "2026-12-02T16:05:14.846Z",
+    "url": "https://docs.google.com/document/d/110OH4D94xLq8UzBFHlZhX1J7EB_VkG1pQqufPYnTJdE/edit?usp=drivesdk"
+  },
+  {
+    "id": "1kqgCEAXi93tkGtEU8_XLNEZKMyh_wo27gtS10NLclog",
+    "path": "08_阶段验收报告/FINAL_DELIVERY_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "7766",
+    "modified_time": "2026-12-02T14:26:00.753Z",
+    "url": "https://docs.google.com/document/d/1kqgCEAXi93tkGtEU8_XLNEZKMyh_wo27gtS10NLclog/edit?usp=drivesdk"
+  },
+  {
+    "id": "19RijmfqV6_2hq2Tu88FM_Xa8lVc3Lkmo",
+    "path": "08_阶段验收报告/backtest_demo_report.html",
+    "mime_type": "text/html",
+    "size": "36226",
+    "modified_time": "2026-12-02T13:54:23.044Z",
+    "url": "https://drive.google.com/file/d/19RijmfqV6_2hq2Tu88FM_Xa8lVc3Lkmo/view?usp=drivesdk"
+  },
+  {
+    "id": "1FA5u-65DOTpxvhz1D0JfFGqHgK0ApVTh3jwGyRBZVGs",
+    "path": "08_阶段验收报告/BACKTEST_INTEGRATION_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2430",
+    "modified_time": "2026-12-02T13:53:52.950Z",
+    "url": "https://docs.google.com/document/d/1FA5u-65DOTpxvhz1D0JfFGqHgK0ApVTh3jwGyRBZVGs/edit?usp=drivesdk"
+  },
+  {
+    "id": "1fHuFT3kAyNGp75PJQ6rC-54enurggIBiKM5VOCFjv0Q",
+    "path": "08_阶段验收报告/PERFORMANCE_VALIDATION_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2018",
+    "modified_time": "2026-12-02T13:53:48.679Z",
+    "url": "https://docs.google.com/document/d/1fHuFT3kAyNGp75PJQ6rC-54enurggIBiKM5VOCFjv0Q/edit?usp=drivesdk"
+  },
+  {
+    "id": "132svzhTbTpQaGGiQEZukt8vL3th8Zjs-PcSBbUCe2UI",
+    "path": "08_阶段验收报告/CROSS_VALIDATION_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2811",
+    "modified_time": "2026-12-02T13:53:48.202Z",
+    "url": "https://docs.google.com/document/d/132svzhTbTpQaGGiQEZukt8vL3th8Zjs-PcSBbUCe2UI/edit?usp=drivesdk"
+  },
+  {
+    "id": "1JRwXTerFv2qv_nTyqh6kZA1u0VGpnMp0sXamqslxdBs",
+    "path": "08_阶段验收报告/COST_MODEL_TEST_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2213",
+    "modified_time": "2026-12-02T13:53:48.142Z",
+    "url": "https://docs.google.com/document/d/1JRwXTerFv2qv_nTyqh6kZA1u0VGpnMp0sXamqslxdBs/edit?usp=drivesdk"
+  },
+  {
+    "id": "1Hrf2odHfwMEfXDxuG-SCTgUPoCKbdqj3Wt3-fxCXa5E",
+    "path": "08_阶段验收报告/PORTFOLIO_LEDGER_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2093",
+    "modified_time": "2026-12-02T13:53:39.454Z",
+    "url": "https://docs.google.com/document/d/1Hrf2odHfwMEfXDxuG-SCTgUPoCKbdqj3Wt3-fxCXa5E/edit?usp=drivesdk"
+  },
+  {
+    "id": "1cCRpPGW7DaXgXg_JnwygbuQA6KIITYraOw1DzyLUlZc",
+    "path": "08_阶段验收报告/BACKTEST_ENGINE_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2175",
+    "modified_time": "2026-12-02T13:53:38.033Z",
+    "url": "https://docs.google.com/document/d/1cCRpPGW7DaXgXg_JnwygbuQA6KIITYraOw1DzyLUlZc/edit?usp=drivesdk"
+  },
+  {
+    "id": "1uOKJAk-0zM-IdNpCEtqiAHe2Lthq-CM9tQJLA_Kxguw",
+    "path": "08_阶段验收报告/STRATEGY_ENGINE_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2161",
+    "modified_time": "2026-12-02T13:53:35.173Z",
+    "url": "https://docs.google.com/document/d/1uOKJAk-0zM-IdNpCEtqiAHe2Lthq-CM9tQJLA_Kxguw/edit?usp=drivesdk"
+  },
+  {
+    "id": "1h-ry4dpexOJ7vW3pUPnb06TLWHXqNTqt",
+    "path": "08_阶段验收报告/data_engine_demo_report.html",
+    "mime_type": "text/html",
+    "size": "10533",
+    "modified_time": "2026-12-02T13:33:41.475Z",
+    "url": "https://drive.google.com/file/d/1h-ry4dpexOJ7vW3pUPnb06TLWHXqNTqt/view?usp=drivesdk"
+  },
+  {
+    "id": "1vDy7QwT-1tEUxzSEimbn29egqAXlGR7MTo5nRPEBfsU",
+    "path": "08_阶段验收报告/INTEGRATION_TEST_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2182",
+    "modified_time": "2026-12-02T13:33:19.167Z",
+    "url": "https://docs.google.com/document/d/1vDy7QwT-1tEUxzSEimbn29egqAXlGR7MTo5nRPEBfsU/edit?usp=drivesdk"
+  },
+  {
+    "id": "18OZlshYDScGbVNBLpsQ_mF6wZp8VplI_AK64XYvouWQ",
+    "path": "08_阶段验收报告/PIT_VALIDATION_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2014",
+    "modified_time": "2026-12-02T13:33:18.302Z",
+    "url": "https://docs.google.com/document/d/18OZlshYDScGbVNBLpsQ_mF6wZp8VplI_AK64XYvouWQ/edit?usp=drivesdk"
+  },
+  {
+    "id": "1LEy4UBrAd2rNzxt6gizYKRNHn73HL0wZCHNrxkk193k",
+    "path": "08_阶段验收报告/CORPORATE_ACTION_TEST_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2402",
+    "modified_time": "2026-12-02T13:33:17.536Z",
+    "url": "https://docs.google.com/document/d/1LEy4UBrAd2rNzxt6gizYKRNHn73HL0wZCHNrxkk193k/edit?usp=drivesdk"
+  },
+  {
+    "id": "1TxubywWdet1Kvn2olhnNyUGxLalrZyLTo1t8mv9X2sI",
+    "path": "08_阶段验收报告/MARKET_CALENDAR_TEST_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2222",
+    "modified_time": "2026-12-02T13:33:16.140Z",
+    "url": "https://docs.google.com/document/d/1TxubywWdet1Kvn2olhnNyUGxLalrZyLTo1t8mv9X2sI/edit?usp=drivesdk"
+  },
+  {
+    "id": "1jmxDEO0fOoSzcwq7hfQ5qGuNauHX5-bBjaktkeE3aRY",
+    "path": "08_阶段验收报告/DATA_SCHEMA_VALIDATION.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2109",
+    "modified_time": "2026-12-02T13:33:15.353Z",
+    "url": "https://docs.google.com/document/d/1jmxDEO0fOoSzcwq7hfQ5qGuNauHX5-bBjaktkeE3aRY/edit?usp=drivesdk"
+  },
+  {
+    "id": "15ubJRW0dk-r9jMTnXA2ezQ-wdXfgVc7vmKYYeSoi7oE",
+    "path": "08_阶段验收报告/DATA_QUALITY_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2227",
+    "modified_time": "2026-12-02T13:33:14.166Z",
+    "url": "https://docs.google.com/document/d/15ubJRW0dk-r9jMTnXA2ezQ-wdXfgVc7vmKYYeSoi7oE/edit?usp=drivesdk"
+  },
+  {
+    "id": "1tUh0HfMeC1aVpiz0LLuFkbGFvH-A0YcR4bL4DkKSGKk",
+    "path": "08_阶段验收报告/DATA_ENGINE_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "3227",
+    "modified_time": "2026-12-02T13:33:13.336Z",
+    "url": "https://docs.google.com/document/d/1tUh0HfMeC1aVpiz0LLuFkbGFvH-A0YcR4bL4DkKSGKk/edit?usp=drivesdk"
+  },
+  {
+    "id": "1EPZ1HaxHGyiaddTXO1h6zubUKbW-0c9kjChQr3mjDdw",
+    "path": "08_阶段验收报告/TASK_001_REVALIDATION.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "3152",
+    "modified_time": "2026-12-02T13:33:12.658Z",
+    "url": "https://docs.google.com/document/d/1EPZ1HaxHGyiaddTXO1h6zubUKbW-0c9kjChQr3mjDdw/edit?usp=drivesdk"
+  },
+  {
+    "id": "1jucNyTt9UTaEACpe1rPmDHuxiHDYUyQJZ8XLoWp0ytI",
+    "path": "08_阶段验收报告/CI_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "3043",
+    "modified_time": "2026-12-02T13:18:38.835Z",
+    "url": "https://docs.google.com/document/d/1jucNyTt9UTaEACpe1rPmDHuxiHDYUyQJZ8XLoWp0ytI/edit?usp=drivesdk"
+  },
+  {
+    "id": "1jx9xebslg6xdXgJg6iKGVdExqmqhgXlvstB_Q_4AApM",
+    "path": "08_阶段验收报告/SECURITY_TEST_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "3139",
+    "modified_time": "2026-12-02T13:18:38.137Z",
+    "url": "https://docs.google.com/document/d/1jx9xebslg6xdXgJg6iKGVdExqmqhgXlvstB_Q_4AApM/edit?usp=drivesdk"
+  },
+  {
+    "id": "1wcExDttEYuzBDBlrOIfEee3duxHLOfDS8_t91PX6gE4",
+    "path": "08_阶段验收报告/ARCHITECTURE_TEST_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "3492",
+    "modified_time": "2026-12-02T13:18:37.219Z",
+    "url": "https://docs.google.com/document/d/1wcExDttEYuzBDBlrOIfEee3duxHLOfDS8_t91PX6gE4/edit?usp=drivesdk"
+  },
+  {
+    "id": "1QN6g3HflY3gLN-P_UlS8pYryU7R0ZOED8QctOu2FK3g",
+    "path": "08_阶段验收报告/DEPENDENCY_LOCK_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "3496",
+    "modified_time": "2026-12-02T13:18:36.948Z",
+    "url": "https://docs.google.com/document/d/1QN6g3HflY3gLN-P_UlS8pYryU7R0ZOED8QctOu2FK3g/edit?usp=drivesdk"
+  },
+  {
+    "id": "1cgnc6gCZTIEeUk8iaRFwsofhLkeyV1bT3W4D9Ux8pjg",
+    "path": "08_阶段验收报告/TASK_001_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "3802",
+    "modified_time": "2026-12-02T13:18:35.664Z",
+    "url": "https://docs.google.com/document/d/1cgnc6gCZTIEeUk8iaRFwsofhLkeyV1bT3W4D9Ux8pjg/edit?usp=drivesdk"
+  },
+  {
+    "id": "13SzlIPzP6VaJUUpRxZpdRCP8zvJWDjAlGAVBX7s7VvI",
+    "path": "08_阶段验收报告/REPOSITORY_PROFILE.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "2893",
+    "modified_time": "2026-12-02T13:18:35.550Z",
+    "url": "https://docs.google.com/document/d/13SzlIPzP6VaJUUpRxZpdRCP8zvJWDjAlGAVBX7s7VvI/edit?usp=drivesdk"
+  },
+  {
+    "id": "1B5hdNOTiX_kDi4YshRrZPYIkpSVtI30exChSiQBe5Io",
+    "path": "08_阶段验收报告/INTEGRATION_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "6072",
+    "modified_time": "2026-12-02T13:07:11.211Z",
+    "url": "https://docs.google.com/document/d/1B5hdNOTiX_kDi4YshRrZPYIkpSVtI30exChSiQBe5Io/edit?usp=drivesdk"
+  },
+  {
+    "id": "1UEiJWTFEUz6TRm9BTRiE8nUEOU2byno0uW8ODaM6QXU",
+    "path": "08_阶段验收报告/RECOVERY_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "6556",
+    "modified_time": "2026-12-02T13:07:10.046Z",
+    "url": "https://docs.google.com/document/d/1UEiJWTFEUz6TRm9BTRiE8nUEOU2byno0uW8ODaM6QXU/edit?usp=drivesdk"
+  },
+  {
+    "id": "1QwMM_j08wYsw2yySqlyL7dAsIBkaBpAY",
+    "path": "08_阶段验收报告/INITIALIZATION_REPORT.md",
+    "mime_type": "text/markdown",
+    "size": "3690",
+    "modified_time": "2026-12-02T12:21:39.398Z",
+    "url": "https://docs.google.com/document/d/1QwMM_j08wYsw2yySqlyL7dAsIBkaBpAY/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1W1cfse4rWBw7gSUvU4asMOw5eoSxN3E0",
+    "path": "08_阶段验收报告/INITIALIZATION_CHECKS.json",
+    "mime_type": "application/json",
+    "size": "2809",
+    "modified_time": "2026-12-02T12:21:32.595Z",
+    "url": "https://drive.google.com/file/d/1W1cfse4rWBw7gSUvU4asMOw5eoSxN3E0/view?usp=drivesdk"
+  },
+  {
+    "id": "1ez77wzELA74k__GGo2Z9XtH5HsqSPXn1",
+    "path": "08_阶段验收报告/DRIVE_BASELINE.json",
+    "mime_type": "application/json",
+    "size": "20438",
+    "modified_time": "2026-12-02T10:14:18.434Z",
+    "url": "https://drive.google.com/file/d/1ez77wzELA74k__GGo2Z9XtH5HsqSPXn1/view?usp=drivesdk"
+  },
+  {
+    "id": "1k8BBv0bXxs6D-sCA9MGGR9gPhmyOb-hM",
+    "path": "08_阶段验收报告/PHASE0_REPORT.md",
+    "mime_type": "text/markdown",
+    "size": "1022",
+    "modified_time": "2026-12-02T10:11:24.953Z",
+    "url": "https://docs.google.com/document/d/1k8BBv0bXxs6D-sCA9MGGR9gPhmyOb-hM/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1dBGmjO1ylNbVZ_-eVivWfDOwxjeWqFl9Au-niY8jrvA",
+    "path": "07_研究证据/PROTOTYPE_REPRODUCTION_REPORT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "5189",
+    "modified_time": "2026-12-02T13:07:37.877Z",
+    "url": "https://docs.google.com/document/d/1dBGmjO1ylNbVZ_-eVivWfDOwxjeWqFl9Au-niY8jrvA/edit?usp=drivesdk"
+  },
+  {
+    "id": "1tVIf3qsWD02eN31MzK9kpJSlG5vZEmatcxHruL04T1I",
+    "path": "07_研究证据/PROTOTYPE_CODE_AUDIT.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "5760",
+    "modified_time": "2026-12-02T13:07:36.938Z",
+    "url": "https://docs.google.com/document/d/1tVIf3qsWD02eN31MzK9kpJSlG5vZEmatcxHruL04T1I/edit?usp=drivesdk"
+  },
+  {
+    "id": "1Q3JZxxmn5WTXG3iXc3dT0jIg5_sfbBJdS2n7jZmlnhs",
+    "path": "07_研究证据/PROTOTYPE_ASSET_INDEX.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "4355",
+    "modified_time": "2026-12-02T13:07:36.699Z",
+    "url": "https://docs.google.com/document/d/1Q3JZxxmn5WTXG3iXc3dT0jIg5_sfbBJdS2n7jZmlnhs/edit?usp=drivesdk"
+  },
+  {
+    "id": "1QQ6i8_v1eu5CwnfkriPhaVAJ8_UwaxCI6sxnOP-JFsA",
+    "path": "07_研究证据/COMPATIBILITY_POC.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "4642",
+    "modified_time": "2026-12-02T13:07:35.419Z",
+    "url": "https://docs.google.com/document/d/1QQ6i8_v1eu5CwnfkriPhaVAJ8_UwaxCI6sxnOP-JFsA/edit?usp=drivesdk"
+  },
+  {
+    "id": "1e0BgBRkxBXLOaT4P002Bu3dT_bqCXhxZ",
+    "path": "07_研究证据/SRC-004_PAGES.md",
+    "mime_type": "text/markdown",
+    "size": "9398",
+    "modified_time": "2026-12-02T12:50:43.681Z",
+    "url": "https://docs.google.com/document/d/1e0BgBRkxBXLOaT4P002Bu3dT_bqCXhxZ/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1QrsEgJwZkW3Ic2WRgl5TPqKS24Fwc03y",
+    "path": "07_研究证据/SRC-004_P04_EMBEDDED.png",
+    "mime_type": "image/png",
+    "size": "668420",
+    "modified_time": "2026-12-02T12:50:34.824Z",
+    "url": "https://drive.google.com/file/d/1QrsEgJwZkW3Ic2WRgl5TPqKS24Fwc03y/view?usp=drivesdk"
+  },
+  {
+    "id": "1Zykn9mLVk6pESO-7ObBfMWDBGRN7SrmK",
+    "path": "07_研究证据/SRC-004_NOTES.md",
+    "mime_type": "text/markdown",
+    "size": "1369",
+    "modified_time": "2026-12-02T12:50:27.806Z",
+    "url": "https://docs.google.com/document/d/1Zykn9mLVk6pESO-7ObBfMWDBGRN7SrmK/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "17AijXBnjHIH7tMVYrUXLdkMZwRJgt3Oc",
+    "path": "07_研究证据/SRC-003_PAGES.md",
+    "mime_type": "text/markdown",
+    "size": "154318",
+    "modified_time": "2026-12-02T12:50:20.502Z",
+    "url": "https://docs.google.com/document/d/17AijXBnjHIH7tMVYrUXLdkMZwRJgt3Oc/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "18cEuXqAmr51CoTkXuUnP-5H3Ry-V4T2k",
+    "path": "07_研究证据/SRC-003_NOTES.md",
+    "mime_type": "text/markdown",
+    "size": "7233",
+    "modified_time": "2026-12-02T12:50:13.469Z",
+    "url": "https://docs.google.com/document/d/18cEuXqAmr51CoTkXuUnP-5H3Ry-V4T2k/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1JEq8MfD0EeNOxROoiLAuzXLqlnszJbtG",
+    "path": "07_研究证据/SRC-002_PAGES.md",
+    "mime_type": "text/markdown",
+    "size": "121894",
+    "modified_time": "2026-12-02T12:50:06.145Z",
+    "url": "https://docs.google.com/document/d/1JEq8MfD0EeNOxROoiLAuzXLqlnszJbtG/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1jEh3Km40AnKsVyNk3yRdQLEluxammBdE",
+    "path": "07_研究证据/SRC-002_NOTES.md",
+    "mime_type": "text/markdown",
+    "size": "7277",
+    "modified_time": "2026-12-02T12:49:58.977Z",
+    "url": "https://docs.google.com/document/d/1jEh3Km40AnKsVyNk3yRdQLEluxammBdE/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1SslxLWj5rT-ncC7-3IT8dxtt64gH0z3K",
+    "path": "07_研究证据/SRC-001_NOTES.md",
+    "mime_type": "text/markdown",
+    "size": "8918",
+    "modified_time": "2026-12-02T12:49:51.463Z",
+    "url": "https://docs.google.com/document/d/1SslxLWj5rT-ncC7-3IT8dxtt64gH0z3K/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1bNDmEwX-3MLm85QhWXO5aMw3pC2G1vNg",
+    "path": "07_研究证据/RESEARCH_SOURCE_INDEX.md",
+    "mime_type": "text/markdown",
+    "size": "1787",
+    "modified_time": "2026-12-02T12:49:43.626Z",
+    "url": "https://docs.google.com/document/d/1bNDmEwX-3MLm85QhWXO5aMw3pC2G1vNg/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1OtxlKTh0VDxldauePwV9HzCKACnulAjy",
+    "path": "07_研究证据/RESEARCH_COMPARISON.md",
+    "mime_type": "text/markdown",
+    "size": "2473",
+    "modified_time": "2026-12-02T12:49:36.801Z",
+    "url": "https://docs.google.com/document/d/1OtxlKTh0VDxldauePwV9HzCKACnulAjy/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1NytjrOIqXikTNhRJOtOroO-E2BrQ2mCz",
+    "path": "07_研究证据/EVIDENCE_REGISTER.md",
+    "mime_type": "text/markdown",
+    "size": "13172",
+    "modified_time": "2026-12-02T12:49:30.039Z",
+    "url": "https://docs.google.com/document/d/1NytjrOIqXikTNhRJOtOroO-E2BrQ2mCz/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1mt6AyjtCcsCJUQV1wFDI7tUg8mi81rBy",
+    "path": "07_研究证据/CONFLICT_REGISTER.md",
+    "mime_type": "text/markdown",
+    "size": "13686",
+    "modified_time": "2026-12-02T12:49:22.710Z",
+    "url": "https://docs.google.com/document/d/1mt6AyjtCcsCJUQV1wFDI7tUg8mi81rBy/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1Oe0rcCO8ba-RAD1BlvhP5R6CxMHZmbBS",
+    "path": "07_研究证据/SOURCES.md",
+    "mime_type": "text/markdown",
+    "size": "5801",
+    "modified_time": "2026-12-02T12:18:52.480Z",
+    "url": "https://docs.google.com/document/d/1Oe0rcCO8ba-RAD1BlvhP5R6CxMHZmbBS/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1vGWDzCoIbjgS-RFAOZSlJUPUcsFziCSj",
+    "path": "07_研究证据/RESEARCH_REVIEW.md",
+    "mime_type": "text/markdown",
+    "size": "4464",
+    "modified_time": "2026-12-02T12:18:45.565Z",
+    "url": "https://docs.google.com/document/d/1vGWDzCoIbjgS-RFAOZSlJUPUcsFziCSj/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1RsTBp_zpAmUvne1vgSLddHql5HoutTn4",
+    "path": "07_研究证据/OFFICIAL_EVIDENCE.json",
+    "mime_type": "application/json",
+    "size": "23535",
+    "modified_time": "2026-12-02T12:18:38.781Z",
+    "url": "https://drive.google.com/file/d/1RsTBp_zpAmUvne1vgSLddHql5HoutTn4/view?usp=drivesdk"
+  },
+  {
+    "id": "1jvJmgmKtHSH9_vUllawPThitc6E9gPbT",
+    "path": "07_研究证据/BROKER_SECURITY_AUDIT.md",
+    "mime_type": "text/markdown",
+    "size": "2918",
+    "modified_time": "2026-12-02T12:18:32.079Z",
+    "url": "https://docs.google.com/document/d/1jvJmgmKtHSH9_vUllawPThitc6E9gPbT/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1Xvp-Ft3FO-kc7bRU84-8ge6Qslb8WviR",
+    "path": "07_研究证据/TECH_DECISIONS.md",
+    "mime_type": "text/markdown",
+    "size": "1755",
+    "modified_time": "2026-12-02T10:09:17.266Z",
+    "url": "https://docs.google.com/document/d/1Xvp-Ft3FO-kc7bRU84-8ge6Qslb8WviR/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1K8y5ibdxmBmjXbQSSyW_CJ8XHtqnx94Y",
+    "path": "07_研究证据/DEPENDENCY_AUDIT.md",
+    "mime_type": "text/markdown",
+    "size": "4846",
+    "modified_time": "2026-12-02T10:08:52.084Z",
+    "url": "https://docs.google.com/document/d/1K8y5ibdxmBmjXbQSSyW_CJ8XHtqnx94Y/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1oZEbXT2QTc77Z0YH6szAD6gMzlVxFzaC",
+    "path": "07_研究证据/RESEARCH_ARCHIVE.md",
+    "mime_type": "text/markdown",
+    "size": "11306",
+    "modified_time": "2026-12-02T09:49:33.715Z",
+    "url": "https://docs.google.com/document/d/1oZEbXT2QTc77Z0YH6szAD6gMzlVxFzaC/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "19_xsr9ggBh5cMWdh_MS-Qdg33MPI5mR9",
+    "path": "07_研究证据/PDF_PAGE_ARCHIVE.md",
+    "mime_type": "text/markdown",
+    "size": "250732",
+    "modified_time": "2026-12-02T09:49:26.984Z",
+    "url": "https://docs.google.com/document/d/19_xsr9ggBh5cMWdh_MS-Qdg33MPI5mR9/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1xEKtLPII5GQZQBlE0HklV28Em3qhvOWI41op8sSIwGI",
+    "path": "06_任务与进度管理/AUTONOMOUS_EXECUTION_PLAN.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "4739",
+    "modified_time": "2026-12-02T14:25:59.155Z",
+    "url": "https://docs.google.com/document/d/1xEKtLPII5GQZQBlE0HklV28Em3qhvOWI41op8sSIwGI/edit?usp=drivesdk"
+  },
+  {
+    "id": "1I0J2Q2ve9fz6mYYauLMgRzM6utlTTtxzrh9ym1M60ds",
+    "path": "06_任务与进度管理/REQUIREMENTS_TRACEABILITY.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "4149",
+    "modified_time": "2026-12-02T13:07:34.721Z",
+    "url": "https://docs.google.com/document/d/1I0J2Q2ve9fz6mYYauLMgRzM6utlTTtxzrh9ym1M60ds/edit?usp=drivesdk"
+  },
+  {
+    "id": "1wnl0rIjXJiJQ6vvsN-zdMtFwCG7gUXRg",
+    "path": "06_任务与进度管理/VALIDATION_LOG.md",
+    "mime_type": "text/markdown",
+    "size": "2717",
+    "modified_time": "2026-12-02T12:21:25.593Z",
+    "url": "https://docs.google.com/document/d/1wnl0rIjXJiJQ6vvsN-zdMtFwCG7gUXRg/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "16XQozSPvbZELa-Mceu6G3j21PdpL6iYh",
+    "path": "06_任务与进度管理/PROJECT_STATUS.md",
+    "mime_type": "text/markdown",
+    "size": "2514",
+    "modified_time": "2026-12-02T12:21:18.656Z",
+    "url": "https://docs.google.com/document/d/16XQozSPvbZELa-Mceu6G3j21PdpL6iYh/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1xHaT7aBedJCyYRYSuvK32dWc5vqCqnpK",
+    "path": "06_任务与进度管理/CHANGELOG.md",
+    "mime_type": "text/markdown",
+    "size": "2031",
+    "modified_time": "2026-12-02T12:21:12.101Z",
+    "url": "https://docs.google.com/document/d/1xHaT7aBedJCyYRYSuvK32dWc5vqCqnpK/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1_jF8CdPSzTmdqAaYGsMlfTmy5u9-lFeL",
+    "path": "06_任务与进度管理/TASKS.md",
+    "mime_type": "text/markdown",
+    "size": "13344",
+    "modified_time": "2026-12-02T12:18:17.347Z",
+    "url": "https://docs.google.com/document/d/1_jF8CdPSzTmdqAaYGsMlfTmy5u9-lFeL/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1ciXvB5m6eE0FrU5g1lErj4QzR8uqAFrT",
+    "path": "06_任务与进度管理/NEXT_TASKS.md",
+    "mime_type": "text/markdown",
+    "size": "730",
+    "modified_time": "2026-12-02T12:18:02.801Z",
+    "url": "https://docs.google.com/document/d/1ciXvB5m6eE0FrU5g1lErj4QzR8uqAFrT/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "13VRQ1bqMA7qfQOVw7G2MBuynEy4W3Jrz",
+    "path": "06_任务与进度管理/HANDOFF.md",
+    "mime_type": "text/markdown",
+    "size": "1553",
+    "modified_time": "2026-12-02T12:17:55.710Z",
+    "url": "https://docs.google.com/document/d/13VRQ1bqMA7qfQOVw7G2MBuynEy4W3Jrz/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1S78nSSoPv12AVhPMb0orYKLphxBKWTSL",
+    "path": "06_任务与进度管理/RISK_REGISTER.md",
+    "mime_type": "text/markdown",
+    "size": "1466",
+    "modified_time": "2026-12-02T09:58:44.097Z",
+    "url": "https://docs.google.com/document/d/1S78nSSoPv12AVhPMb0orYKLphxBKWTSL/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1jpKJJnOsLgnS3sx-AO0gexJqew9xQRhL",
+    "path": "06_任务与进度管理/REQUIREMENTS.md",
+    "mime_type": "text/markdown",
+    "size": "1390",
+    "modified_time": "2026-12-02T09:58:38.114Z",
+    "url": "https://docs.google.com/document/d/1jpKJJnOsLgnS3sx-AO0gexJqew9xQRhL/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1mmXhsSpfO4J1GOyzPe5UdZ7ZZzSkUwwH",
+    "path": "06_任务与进度管理/KNOWN_ISSUES.md",
+    "mime_type": "text/markdown",
+    "size": "940",
+    "modified_time": "2026-12-02T09:58:18.304Z",
+    "url": "https://docs.google.com/document/d/1mmXhsSpfO4J1GOyzPe5UdZ7ZZzSkUwwH/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1rzaZi7X9DXoO1gGt8QSnCxDNT0sT6rc3",
+    "path": "06_任务与进度管理/DECISIONS.md",
+    "mime_type": "text/markdown",
+    "size": "789",
+    "modified_time": "2026-12-02T09:58:06.439Z",
+    "url": "https://docs.google.com/document/d/1rzaZi7X9DXoO1gGt8QSnCxDNT0sT6rc3/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1r0y8mxhjZs07rE7grUx5_FPpDYsoXqis",
+    "path": "05_开发部署与安全/TEST_PLAN.md",
+    "mime_type": "text/markdown",
+    "size": "6256",
+    "modified_time": "2026-12-02T12:21:05.175Z",
+    "url": "https://docs.google.com/document/d/1r0y8mxhjZs07rE7grUx5_FPpDYsoXqis/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1UG6-cDnCpGwHIlHcZnOoIUjzaqwl2wOP",
+    "path": "05_开发部署与安全/resource_budget.yaml",
+    "mime_type": "application/yaml",
+    "size": "739",
+    "modified_time": "2026-12-02T10:10:51.569Z",
+    "url": "https://drive.google.com/file/d/1UG6-cDnCpGwHIlHcZnOoIUjzaqwl2wOP/view?usp=drivesdk"
+  },
+  {
+    "id": "1NVbBhDe6cB1-CasRbvqaPIdSgY6a_A1b",
+    "path": "05_开发部署与安全/hardware_profile.json",
+    "mime_type": "application/json",
+    "size": "1581",
+    "modified_time": "2026-12-02T10:10:45.338Z",
+    "url": "https://drive.google.com/file/d/1NVbBhDe6cB1-CasRbvqaPIdSgY6a_A1b/view?usp=drivesdk"
+  },
+  {
+    "id": "15f4KaIxV1fNdznknnL-V7zLsoYiXXV6O",
+    "path": "05_开发部署与安全/SERVER_PROFILE.md",
+    "mime_type": "text/markdown",
+    "size": "1699",
+    "modified_time": "2026-12-02T10:10:39.202Z",
+    "url": "https://docs.google.com/document/d/15f4KaIxV1fNdznknnL-V7zLsoYiXXV6O/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1LJcnJdb8hkJC6CXgFXcc_U8RkuQ3fmLg",
+    "path": "05_开发部署与安全/SECURITY.md",
+    "mime_type": "text/markdown",
+    "size": "1979",
+    "modified_time": "2026-12-02T09:56:21.452Z",
+    "url": "https://docs.google.com/document/d/1LJcnJdb8hkJC6CXgFXcc_U8RkuQ3fmLg/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1Yl3FkG61cUwyniwLgld5S_p8eY1dwmJN",
+    "path": "05_开发部署与安全/DEPLOYMENT.md",
+    "mime_type": "text/markdown",
+    "size": "2520",
+    "modified_time": "2026-12-02T09:56:15.344Z",
+    "url": "https://docs.google.com/document/d/1Yl3FkG61cUwyniwLgld5S_p8eY1dwmJN/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1lMZpa1kcgtdIypcA_QZYFg9cSqSIvohP",
+    "path": "04_AI自主研究/AI_AGENTS.md",
+    "mime_type": "text/markdown",
+    "size": "2463",
+    "modified_time": "2026-12-02T09:56:09.096Z",
+    "url": "https://docs.google.com/document/d/1lMZpa1kcgtdIypcA_QZYFg9cSqSIvohP/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1UJWhj0nl1CdoqjMvHC24jMVRy-8MtEYpaae1718JTXw",
+    "path": "03_量化交易核心/TRADE_REVIEW_SPEC.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "3882",
+    "modified_time": "2026-12-02T13:07:33.622Z",
+    "url": "https://docs.google.com/document/d/1UJWhj0nl1CdoqjMvHC24jMVRy-8MtEYpaae1718JTXw/edit?usp=drivesdk"
+  },
+  {
+    "id": "1OFPIreRblvt4Q3rURBH8366l9VaxSisIULNWRLSkEtw",
+    "path": "03_量化交易核心/COST_MODEL.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "4688",
+    "modified_time": "2026-12-02T13:07:32.867Z",
+    "url": "https://docs.google.com/document/d/1OFPIreRblvt4Q3rURBH8366l9VaxSisIULNWRLSkEtw/edit?usp=drivesdk"
+  },
+  {
+    "id": "1XEk0H4YIrkrOD7KgDONo3uLFsWUR5KgCTyPZguwjPmY",
+    "path": "03_量化交易核心/STRATEGY_LIBRARY.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "4490",
+    "modified_time": "2026-12-02T13:07:32.337Z",
+    "url": "https://docs.google.com/document/d/1XEk0H4YIrkrOD7KgDONo3uLFsWUR5KgCTyPZguwjPmY/edit?usp=drivesdk"
+  },
+  {
+    "id": "1OZc-Yk6t-I182QbyQCOopufYYmoWdYLm",
+    "path": "03_量化交易核心/RISK_ENGINE.md",
+    "mime_type": "text/markdown",
+    "size": "4591",
+    "modified_time": "2026-12-02T12:20:58.151Z",
+    "url": "https://docs.google.com/document/d/1OZc-Yk6t-I182QbyQCOopufYYmoWdYLm/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "13R61SyzBDRhbRntIzRHhCA56ZN_hn-jB",
+    "path": "03_量化交易核心/BROKER_ADAPTER.md",
+    "mime_type": "text/markdown",
+    "size": "4854",
+    "modified_time": "2026-12-02T10:08:12.032Z",
+    "url": "https://docs.google.com/document/d/13R61SyzBDRhbRntIzRHhCA56ZN_hn-jB/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1B347Ir0YKtmTn6BKJTsx4UVO6jDBTaiw",
+    "path": "03_量化交易核心/STRATEGY_ENGINE.md",
+    "mime_type": "text/markdown",
+    "size": "8109",
+    "modified_time": "2026-12-02T09:56:02.546Z",
+    "url": "https://docs.google.com/document/d/1B347Ir0YKtmTn6BKJTsx4UVO6jDBTaiw/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1pl2y5JiADFFY4sDZ4V6h5Lj9BpxFgwoP",
+    "path": "03_量化交易核心/BACKTEST_ENGINE.md",
+    "mime_type": "text/markdown",
+    "size": "4175",
+    "modified_time": "2026-12-02T09:55:43.310Z",
+    "url": "https://docs.google.com/document/d/1pl2y5JiADFFY4sDZ4V6h5Lj9BpxFgwoP/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1qHLCL0aGI55-uaIgXhW-dZmpvASsS2tz--osa0PD_cE",
+    "path": "02_系统架构/BACKTEST_REPORT_SCHEMA.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "5453",
+    "modified_time": "2026-12-02T13:07:13.574Z",
+    "url": "https://docs.google.com/document/d/1qHLCL0aGI55-uaIgXhW-dZmpvASsS2tz--osa0PD_cE/edit?usp=drivesdk"
+  },
+  {
+    "id": "14pAy5VPJsKwzmtBha6qoyujw1czYG3PCxC-vEUbN3xw",
+    "path": "02_系统架构/DASHBOARD_SPEC.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "3544",
+    "modified_time": "2026-12-02T13:07:13.436Z",
+    "url": "https://docs.google.com/document/d/14pAy5VPJsKwzmtBha6qoyujw1czYG3PCxC-vEUbN3xw/edit?usp=drivesdk"
+  },
+  {
+    "id": "1LPyC8-QoBd_zoreIXqS5SQi381Kugpgk4oZohTuUFCg",
+    "path": "02_系统架构/VISUALIZATION_SPEC.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "4594",
+    "modified_time": "2026-12-02T13:07:13.130Z",
+    "url": "https://docs.google.com/document/d/1LPyC8-QoBd_zoreIXqS5SQi381Kugpgk4oZohTuUFCg/edit?usp=drivesdk"
+  },
+  {
+    "id": "1EtXXluQxnSyOh7B0yvDnmN6K3YqU0pgonUdNE2ooLxw",
+    "path": "02_系统架构/DATA_PROVIDER_MATRIX.md",
+    "mime_type": "application/vnd.google-apps.document",
+    "size": "4649",
+    "modified_time": "2026-12-02T13:07:11.897Z",
+    "url": "https://docs.google.com/document/d/1EtXXluQxnSyOh7B0yvDnmN6K3YqU0pgonUdNE2ooLxw/edit?usp=drivesdk"
+  },
+  {
+    "id": "1Onc1ueEV1wbTtgQfIWawToOb2c2YkHlb",
+    "path": "02_系统架构/UNIFIED_ARCHITECTURE.md",
+    "mime_type": "text/markdown",
+    "size": "3989",
+    "modified_time": "2026-12-02T12:49:15.333Z",
+    "url": "https://docs.google.com/document/d/1Onc1ueEV1wbTtgQfIWawToOb2c2YkHlb/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1HrQVN6B0m47oOSVsuu8WmTMizQFg5LGs",
+    "path": "02_系统架构/TECH_STACK.md",
+    "mime_type": "text/markdown",
+    "size": "8055",
+    "modified_time": "2026-12-02T12:20:50.684Z",
+    "url": "https://docs.google.com/document/d/1HrQVN6B0m47oOSVsuu8WmTMizQFg5LGs/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1VVK6Dyq-EozLZLLRn4WliZprxIMpK2J5",
+    "path": "02_系统架构/API_SPEC.md",
+    "mime_type": "text/markdown",
+    "size": "4455",
+    "modified_time": "2026-12-02T10:16:18.866Z",
+    "url": "https://docs.google.com/document/d/1VVK6Dyq-EozLZLLRn4WliZprxIMpK2J5/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1AAeMsmjmy4SVmfOIqvde1mwqRmOlwEda",
+    "path": "02_系统架构/DATA_SCHEMA.md",
+    "mime_type": "text/markdown",
+    "size": "2635",
+    "modified_time": "2026-12-02T09:55:30.736Z",
+    "url": "https://docs.google.com/document/d/1AAeMsmjmy4SVmfOIqvde1mwqRmOlwEda/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1lVmsYrKjvGoWYCXbGo7pkpjxA_YtkiD3",
+    "path": "02_系统架构/ARCHITECTURE.md",
+    "mime_type": "text/markdown",
+    "size": "2870",
+    "modified_time": "2026-12-02T09:55:24.390Z",
+    "url": "https://docs.google.com/document/d/1lVmsYrKjvGoWYCXbGo7pkpjxA_YtkiD3/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1LS8yQ0Tg05rckvuJvULe0LT9-qZGZOSb",
+    "path": "01_项目总规划/UNIFIED_ROADMAP.md",
+    "mime_type": "text/markdown",
+    "size": "3717",
+    "modified_time": "2026-12-02T12:49:08.616Z",
+    "url": "https://docs.google.com/document/d/1LS8yQ0Tg05rckvuJvULe0LT9-qZGZOSb/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1E2X6f-mfRGitDouq264LA3FZJpvzyywE",
+    "path": "01_项目总规划/ROADMAP.md",
+    "mime_type": "text/markdown",
+    "size": "7575",
+    "modified_time": "2026-12-02T12:20:43.860Z",
+    "url": "https://docs.google.com/document/d/1E2X6f-mfRGitDouq264LA3FZJpvzyywE/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "1LMfJZ9uAQgYGrNG41SRebzzJurGxDfJO",
+    "path": "01_项目总规划/MASTER_PLAN.md",
+    "mime_type": "text/markdown",
+    "size": "7810",
+    "modified_time": "2026-12-02T12:20:36.991Z",
+    "url": "https://docs.google.com/document/d/1LMfJZ9uAQgYGrNG41SRebzzJurGxDfJO/edit?usp=drivesdk&ouid=113393443248398999712&rtpof=true&sd=true"
+  },
+  {
+    "id": "19BYwqiF9Cp0P2KPv0O-_BIvi0a5FEV21",
+    "path": "00_原始研究资料/量化投资可视化系统设计规划书.pdf",
+    "mime_type": "application/pdf",
+    "size": "894207",
+    "modified_time": "2026-12-02T12:49:00.238Z",
+    "url": "https://drive.google.com/file/d/19BYwqiF9Cp0P2KPv0O-_BIvi0a5FEV21/view?usp=drivesdk"
+  },
+  {
+    "id": "1Ku3W8UKYm_5F9fR4J-SQje5g3lQYNeDQ",
+    "path": "00_原始研究资料/个人美股低频量化系统调研.pdf",
+    "mime_type": "application/pdf",
+    "size": "1015295",
+    "modified_time": "2026-12-02T12:48:51.400Z",
+    "url": "https://drive.google.com/file/d/1Ku3W8UKYm_5F9fR4J-SQje5g3lQYNeDQ/view?usp=drivesdk"
+  },
+  {
+    "id": "1nxb8wROJQ59rHSg_IZKdXC_P9FrlKCKh",
+    "path": "00_原始研究资料/个人只读量化系统深度研究.pdf",
+    "mime_type": "application/pdf",
+    "size": "875171",
+    "modified_time": "2026-12-02T12:48:42.204Z",
+    "url": "https://drive.google.com/file/d/1nxb8wROJQ59rHSg_IZKdXC_P9FrlKCKh/view?usp=drivesdk"
+  },
+  {
+    "id": "12hdS7bpJ8e--0h1vpZ7E_PcxjwkIinTa",
+    "path": "00_原始研究资料/机构级AI量化平台工程研究.pdf",
+    "mime_type": "application/pdf",
+    "size": "1579129",
+    "modified_time": "2026-12-02T09:48:54.547Z",
+    "url": "https://drive.google.com/file/d/12hdS7bpJ8e--0h1vpZ7E_PcxjwkIinTa/view?usp=drivesdk"
+  }
+]

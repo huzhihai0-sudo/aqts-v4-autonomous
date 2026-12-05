@@ -1,0 +1,10 @@
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+http://127.0.0.1:8010
+Traceback (most recent call last):
+  File "/workspace/aqts-intake/browser_acceptance.py", line 105, in <module>
+    opt=click("#btn-opt-run","/api/optimize/params")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/aqts-intake/browser_acceptance.py", line 42, in click
+    assert resp.ok, (path, resp.status, resp.text())
+           ^^^^^^^
+AssertionError: ('/api/optimize/params', 500, 'Internal Server Error')

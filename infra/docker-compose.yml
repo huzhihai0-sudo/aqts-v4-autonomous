@@ -1,0 +1,25 @@
+services:
+  aqts-research-web:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    container_name: aqts-local-research
+    restart: unless-stopped
+    ports:
+      # 默认仅绑定宿主机 127.0.0.1，严禁直接暴露公网端口
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - ../.env.example
+    volumes:
+      - ../local_data_lake:/app/local_data_lake
+      - ../local_state:/app/local_state
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"

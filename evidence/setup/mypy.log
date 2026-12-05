@@ -1,0 +1,2 @@
+pyproject.toml: note: unused section(s): module = ['backtesting.*', 'pandas.*']
+Success: no issues found in 80 source files

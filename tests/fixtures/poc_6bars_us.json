@@ -1,0 +1,67 @@
+{
+  "source": "SYNTHETIC_POC_FIXTURE",
+  "data_version": "poc-6bar-v1",
+  "instrument": {
+    "symbol": "SYNUS.US",
+    "market": "US",
+    "currency": "USD",
+    "lot_size": 1,
+    "exchange_tz": "America/New_York"
+  },
+  "bars": [
+    {
+      "timestamp": "2026-01-02T14:30:00+00:00",
+      "available_at": "2026-01-02T21:00:00+00:00",
+      "open": "100.00",
+      "high": "102.00",
+      "low": "99.50",
+      "close": "101.00",
+      "volume": 100000
+    },
+    {
+      "timestamp": "2026-01-05T14:30:00+00:00",
+      "available_at": "2026-01-05T21:00:00+00:00",
+      "open": "102.00",
+      "high": "106.00",
+      "low": "101.50",
+      "close": "105.00",
+      "volume": 120000
+    },
+    {
+      "timestamp": "2026-01-06T14:30:00+00:00",
+      "available_at": "2026-01-06T21:00:00+00:00",
+      "open": "106.00",
+      "high": "109.00",
+      "low": "105.50",
+      "close": "108.00",
+      "volume": 150000
+    },
+    {
+      "timestamp": "2026-01-07T14:30:00+00:00",
+      "available_at": "2026-01-07T21:00:00+00:00",
+      "open": "107.00",
+      "high": "107.50",
+      "low": "103.50",
+      "close": "104.00",
+      "volume": 140000
+    },
+    {
+      "timestamp": "2026-01-08T14:30:00+00:00",
+      "available_at": "2026-01-08T21:00:00+00:00",
+      "open": "103.00",
+      "high": "103.50",
+      "low": "101.50",
+      "close": "102.00",
+      "volume": 110000
+    },
+    {
+      "timestamp": "2026-01-09T14:30:00+00:00",
+      "available_at": "2026-01-09T21:00:00+00:00",
+      "open": "102.50",
+      "high": "104.00",
+      "low": "102.00",
+      "close": "103.50",
+      "volume": 105000
+    }
+  ]
+}
