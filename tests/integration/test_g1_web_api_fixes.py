@@ -672,9 +672,9 @@ const uiNumMissing = missing.map(v => UI.num(v));
 
 console.log(JSON.stringify({
   allParsedNull: parsedMissing.every(x => x === null),
-  allNumNA: fmtNumMissing.every(x => x === "N/A"),
-  allMoneyNA: fmtMoneyMissing.every(x => x === "N/A"),
-  allPctNA: fmtPctMissing.every(x => x.text === "N/A" && x.cls === "fin-neutral"),
+  allNumNA: fmtNumMissing.every(x => x === "—"),
+  allMoneyNA: fmtMoneyMissing.every(x => x === "—"),
+  allPctNA: fmtPctMissing.every(x => x.text === "—" && x.cls === "fin-neutral"),
   allUiDash: uiNumMissing.every(x => x === "—"),
   zeroParsed: A.parseFiniteNumber(0) === 0 && A.parseFiniteNumber("0.00") === 0,
   zeroNum: A.formatNum(0),

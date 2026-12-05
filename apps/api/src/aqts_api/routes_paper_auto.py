@@ -61,9 +61,25 @@ def create_paper_auto_router(
     trader_provider: Callable[[], PaperAutoTrader],
     fetch_account: Callable[[], dict[str, Any]] | None = None,
     record_risk_event: Callable[[str, dict[str, Any]], None] | None = None,
+    write_enabled: bool = False,
 ) -> APIRouter:
-    """Create mountable FastAPI router for BROKER_PAPER automated trading."""
+    """Create mountable FastAPI router for BROKER_PAPER automated trading.
+
+    Write routes (/config, /sync-holdings, /arm, /tick) are DISABLED BY DEFAULT
+    to close the SafetyGatekeeper bypass gap (#4). Read-only /status, /account
+    and emergency /disarm, /kill-switch remain available.
+    """
     router = APIRouter(prefix="/api/paper-auto", tags=["paper-auto"])
+
+    def _assert_write_enabled(endpoint: str) -> None:
+        if not write_enabled:
+            raise HTTPException(
+                status_code=403,
+                detail=(
+                    f"已禁用：{endpoint} 默认关闭以防止绕过 SafetyGatekeeper；"
+                    "如需临时启用必须显式设置环境变量 AQTS_ENABLE_LEGACY_PAPER_AUTO=1（启动时将写审计并告警）。"
+                ),
+            )
 
     @router.get("/status")
     def get_paper_auto_status() -> dict[str, Any]:
@@ -82,6 +98,7 @@ def create_paper_auto_router(
 
     @router.post("/config")
     def update_paper_auto_config(req: PaperAutoConfigUpdate) -> dict[str, Any]:
+        _assert_write_enabled("/api/paper-auto/config")
         try:
             updated = trader_provider().update_config(
                 strategy_id=req.strategy_id,
@@ -106,6 +123,7 @@ def create_paper_auto_router(
 
     @router.post("/sync-holdings")
     def sync_paper_holdings() -> dict[str, Any]:
+        _assert_write_enabled("/api/paper-auto/sync-holdings")
         try:
             res = trader_provider().sync_holdings_symbols()
         except BrokerAuthorizationError as exc:
@@ -118,6 +136,7 @@ def create_paper_auto_router(
 
     @router.post("/arm")
     def arm_paper_auto(req: PaperAutoArmRequest) -> dict[str, Any]:
+        _assert_write_enabled("/api/paper-auto/arm")
         try:
             status = trader_provider().arm(confirm_paper_only=req.confirm_paper_only)
         except BrokerAuthorizationError as exc:
@@ -152,6 +171,7 @@ def create_paper_auto_router(
 
     @router.post("/tick")
     def tick_paper_auto(req: PaperAutoTickRequest | None = None) -> dict[str, Any]:
+        _assert_write_enabled("/api/paper-auto/tick")
         body = req or PaperAutoTickRequest()
         try:
             summary = trader_provider().run_cycle(dry_run=body.dry_run)

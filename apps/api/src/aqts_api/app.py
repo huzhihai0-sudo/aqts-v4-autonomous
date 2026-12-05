@@ -41,8 +41,13 @@ from aqts_api.routes_safety import create_safety_router
 from aqts_api.routes_v4 import create_v4_router
 from aqts_backtest.cost_model import CostMode, VersionedCostModel
 from aqts_backtest.event_engine import EventDrivenBacktestEngine
+from aqts_backtest.regime_and_impact import (
+    compute_regime_performance,
+    compute_square_root_market_impact_bps,
+)
 from aqts_broker.paper_autotrader import PaperAutoTrader
 from aqts_broker.paper_sidecar_transport import HttpLongbridgePaperTransport
+from aqts_core.alerts import TelegramAlertDispatcher
 from aqts_core.data_models import BarInterval, DataOriginTag, NormalizedBar
 from aqts_core.local_store import LocalStateStore
 from aqts_core.mode_manager import ModeIsolatedRuntimeManager
@@ -70,7 +75,7 @@ from aqts_research.intel_platform import IntelBackgroundScheduler, IntelPlatform
 from aqts_research.model_provider import MockModelProvider
 from aqts_research.optimizer import run_grid_search
 from aqts_risk.risk_engine import HardRiskLimits
-from aqts_risk.safety_foundation import SafetyGatekeeper
+from aqts_risk.safety_foundation import SafetyGatekeeper, enforce_paper_trading_mode_at_startup
 from aqts_strategy.builtins import build_default_registry
 from aqts_strategy.catalog_zh import get_strategy_catalog_entry
 from aqts_strategy.indicators import (
@@ -81,8 +86,11 @@ from aqts_strategy.indicators import (
     sma,
 )
 from aqts_strategy.registry import StrategyPlugin
+from aqts_trading.execution_sync import BrokerExecutionRecord, ExecutionSyncService
 from aqts_trading.local_oms import LocalSimulationAccount
 from aqts_trading.matching_engine import OrderType
+from aqts_trading.reconciler import BrokerReconciler, ReconciliationConfig
+from aqts_trading.runtime_wiring import RuntimeSafetySupervisor
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 STATIC_DIR = REPO_ROOT / "apps" / "web" / "static"
@@ -776,6 +784,8 @@ def create_app(
     state_dir: Path | None = None,
     runtime_mode: RuntimeMode | str | None = None,
 ) -> FastAPI:
+    # Task 1 hard guard: refuse to boot unless TRADING_MODE is explicitly 'paper'
+    enforce_paper_trading_mode_at_startup()
     env_state = os.environ.get("AQTS_STATE_DIR", "").strip()
     resolved_state = assert_safe_local_db_path(
         state_dir or (Path(env_state) if env_state else DEFAULT_STATE_DIR)
@@ -921,10 +931,172 @@ def create_app(
         fetch_health=paper_transport.fetch_health,
         fetch_account=paper_transport.fetch_account_summary,
     )
-    if os.environ.get("AQTS_ENABLE_LEGACY_PAPER_AUTO", "").strip() == "1":
+    legacy_paper_auto_enabled = os.environ.get("AQTS_ENABLE_LEGACY_PAPER_AUTO", "").strip() == "1"
+    if legacy_paper_auto_enabled:
         paper_autotrader.start_background_loop()
 
-    safety_gatekeeper = SafetyGatekeeper(db_path=resolved_state / "safety_audit_v4.db")
+    _OPEN_ORDER_STATUSES = frozenset(
+        {"NEW", "NOTREPORTED", "WAITTONEW", "PARTIALFILLED", "PENDINGREPLACE", "WAITTOREPLACE", "SUBMITTED"}
+    )
+
+    def _list_paper_open_orders() -> list[str]:
+        summary = paper_transport.fetch_account_summary()
+        out: list[str] = []
+        for o in summary.get("today_orders") or []:
+            st = str(o.get("status", "")).upper().replace("_", "")
+            oid = str(o.get("broker_order_id") or o.get("order_id") or "").strip()
+            if oid and st in _OPEN_ORDER_STATUSES:
+                out.append(oid)
+        return out
+
+    safety_gatekeeper = SafetyGatekeeper(
+        db_path=resolved_state / "safety_audit_v4.db",
+        list_open_orders=_list_paper_open_orders,
+        cancel_order=paper_transport.cancel_order,
+    )
+    telegram_dispatcher = TelegramAlertDispatcher(audit_store=safety_gatekeeper.store)
+    safety_gatekeeper.set_alert_dispatcher(telegram_dispatcher)
+
+    if legacy_paper_auto_enabled:
+        leg_audit_id = safety_gatekeeper.store.append_event(
+            event_type="LEGACY_PAPER_AUTO_ENABLED",
+            actor="system_startup",
+            severity="ALERT",
+            payload={
+                "env_var": "AQTS_ENABLE_LEGACY_PAPER_AUTO",
+                "warning": "Legacy /api/paper-auto write routes & loop explicitly enabled (bypasses SafetyGatekeeper).",
+            },
+        )
+        safety_gatekeeper._emit_alert(
+            event_type="LEGACY_PAPER_AUTO_ENABLED",
+            summary="Legacy /api/paper-auto write endpoints were explicitly enabled at startup.",
+            metadata={"audit_id": leg_audit_id},
+        )
+
+    def _supervisor_fetch_quote_heartbeat() -> float | None:
+        hub = _quote_hub()
+        health = hub.health()
+        if health.get("connected") or health.get("connection_state") == "CONNECTED":
+            return datetime.now(UTC).timestamp()
+        return None
+
+    def _supervisor_fetch_nav_snapshot() -> dict[str, Any] | None:
+        acct = paper_transport.fetch_account_summary()
+        balances = acct.get("balances") or []
+        if not balances:
+            return None
+        total_nav = sum((Decimal(str(b.get("net_assets", "0"))) for b in balances), Decimal("0"))
+        if total_nav <= Decimal("0"):
+            return None
+        return {"as_of_date": datetime.now(UTC).date(), "current_nav": total_nav}
+
+    def _supervisor_fetch_broker_state() -> dict[str, Any] | None:
+        acct = paper_transport.fetch_account_summary()
+        pos = {
+            str(p.get("symbol", "")).upper(): int(float(p.get("quantity", 0)))
+            for p in (acct.get("positions") or [])
+            if p.get("symbol")
+        }
+        cash = {
+            str(b.get("currency", "USD")).upper(): Decimal(str(b.get("total_cash", "0")))
+            for b in (acct.get("balances") or [])
+            if b.get("currency")
+        }
+        return {"positions": pos, "cash": cash}
+
+    def _supervisor_fetch_local_state() -> dict[str, Any] | None:
+        oms = mode_manager.get_oms(RuntimeMode.BROKER_PAPER)
+        pos = {
+            sym.upper(): int(lot.quantity)
+            for sym, lot in oms.ledger.positions.items()
+            if int(lot.quantity) != 0
+        }
+        cash = {ccy.value.upper(): Decimal(str(amt)) for ccy, amt in oms.ledger.cash.items()}
+        return {"positions": pos, "cash": cash}
+
+    def _supervisor_fetch_executions() -> list[BrokerExecutionRecord]:
+        raw = paper_transport.fetch_executions()
+        out: list[BrokerExecutionRecord] = []
+        for item in raw:
+            out.append(
+                BrokerExecutionRecord(
+                    trade_id=str(item.get("trade_id", "")).strip(),
+                    order_id=str(item.get("order_id", "")).strip(),
+                    symbol=str(item.get("symbol", "")).strip().upper(),
+                    side=str(item.get("side", "UNKNOWN")).strip().upper() or "UNKNOWN",
+                    quantity=int(item.get("quantity", 0)),
+                    price=Decimal(str(item.get("price", "0"))),
+                    fee=Decimal(str(item.get("fee", "0.00"))),
+                    fee_source=str(item.get("fee_source", "UNSPECIFIED")),
+                    trade_done_at_utc=str(item.get("trade_done_at_utc") or datetime.now(UTC).isoformat()),
+                    currency=str(item.get("currency") or "") or None,
+                )
+            )
+        return out
+
+    def _supervisor_apply_fill(rec: BrokerExecutionRecord) -> None:
+        oms = mode_manager.get_oms(RuntimeMode.BROKER_PAPER)
+        oms.ledger.apply_fill(
+            symbol=rec.symbol,
+            market=rec.resolved_market(),
+            currency=rec.resolved_currency(),
+            side=Side(rec.side),
+            quantity=rec.quantity,
+            fill_price=rec.price,
+            explicit_fees=rec.fee,
+        )
+        oms._persist_account_and_positions()
+
+    def _supervisor_get_local_qty(sym: str) -> int:
+        oms = mode_manager.get_oms(RuntimeMode.BROKER_PAPER)
+        lot = oms.ledger.positions.get(sym.strip().upper())
+        return int(lot.quantity) if lot is not None else 0
+
+    execution_sync = ExecutionSyncService(
+        db_path=mode_manager.paths_for(RuntimeMode.BROKER_PAPER).oms_db_path,
+        gatekeeper=safety_gatekeeper,
+        fetch_executions=_supervisor_fetch_executions,
+        apply_fill_to_local_ledger=_supervisor_apply_fill,
+        get_local_position_qty=_supervisor_get_local_qty,
+    )
+
+    safety_supervisor = RuntimeSafetySupervisor(
+        gatekeeper=safety_gatekeeper,
+        reconciler=BrokerReconciler(
+            safety_gatekeeper,
+            config=ReconciliationConfig(
+                qty_tolerance_shares=safety_gatekeeper.policy.reconcile_qty_tolerance_shares,
+                cash_tolerance_abs=safety_gatekeeper.policy.reconcile_cash_tolerance_abs,
+                consecutive_mismatches_to_halt=safety_gatekeeper.policy.reconcile_consecutive_mismatches_to_halt,
+            ),
+        ),
+        execution_sync=execution_sync,
+        alert_dispatcher=telegram_dispatcher,
+        fetch_nav_snapshot=_supervisor_fetch_nav_snapshot,
+        fetch_quote_heartbeat=_supervisor_fetch_quote_heartbeat,
+        fetch_local_state=_supervisor_fetch_local_state,
+        fetch_broker_state=_supervisor_fetch_broker_state,
+        interval_seconds=60.0,
+    )
+    raw_sup_flag = os.environ.get("AQTS_ENABLE_SAFETY_SUPERVISOR_LOOP", "1").strip().lower()
+    if raw_sup_flag in ("0", "false", "no", "off"):
+        audit_id = safety_gatekeeper.store.append_event(
+            event_type="SAFETY_SUPERVISOR_DISABLED",
+            actor="system_startup",
+            severity="ALERT",
+            payload={
+                "env_var": "AQTS_ENABLE_SAFETY_SUPERVISOR_LOOP",
+                "value": raw_sup_flag,
+                "warning": "RuntimeSafetySupervisor background loop explicitly disabled; MTM/stall/reconciliation automation paused.",
+            },
+        )
+        safety_gatekeeper._emit_alert(
+            event_type="SAFETY_SUPERVISOR_DISABLED",
+            summary="RuntimeSafetySupervisor background loop was explicitly disabled at startup.",
+            metadata={"audit_id": audit_id, "value": raw_sup_flag},
+        )
+    else:
+        safety_supervisor.start_background_loop(initial_delay_seconds=5.0)
 
     app = FastAPI(
         title="AI Quantitative Trading System — V2 Research & Simulation Center",
@@ -1734,8 +1906,91 @@ def create_app(
         )
         origin_summary = "+".join(sorted(origins))
         m = out.metrics
+        # Task 8: Regime-segmented performance (strictly trailing 20d benchmark return, no look-ahead)
+        bench_closes = tuple(
+            (b.close_adj if b.close_adj is not None else b.close_raw) for b in primary_bars
+        )
+        raw_regimes = compute_regime_performance(out.daily_snapshots, bench_closes)
+        regime_breakdown: dict[str, dict[str, Any]] = {}
+        for reg_name, rstat in raw_regimes.items():
+            if m.filled_orders_count == 0:
+                regime_breakdown[reg_name] = {
+                    "regime": reg_name,
+                    "days": rstat.days,
+                    "cumulative_return_pct": "—",
+                    "annualized_sharpe": "—",
+                    "max_drawdown_pct": "—",
+                }
+            else:
+                regime_breakdown[reg_name] = {
+                    "regime": reg_name,
+                    "days": rstat.days,
+                    "cumulative_return_pct": (
+                        str(rstat.cumulative_return_pct)
+                        if rstat.cumulative_return_pct is not None
+                        else "—"
+                    ),
+                    "annualized_sharpe": (
+                        str(rstat.annualized_sharpe)
+                        if rstat.annualized_sharpe is not None
+                        else "—"
+                    ),
+                    "max_drawdown_pct": (
+                        str(rstat.max_drawdown_pct)
+                        if rstat.max_drawdown_pct is not None
+                        else "—"
+                    ),
+                }
+
+        # Task 8: Square-root market impact cost (strictly requires positive volume; missing -> "—", never default)
+        tail_bars = primary_bars[-20:]
+        has_missing_vol = (not tail_bars) or any(
+            b.volume is None or int(b.volume) <= 0 for b in tail_bars
+        )
+        filled_qtys = [int(o.quantity) for o in out.orders if o.status == "FILLED" and o.quantity > 0]
+        if has_missing_vol:
+            impact_cost_summary: dict[str, Any] = {
+                "available": False,
+                "estimated_impact_bps": "—",
+                "adv_20d_shares": "—",
+                "avg_order_qty": int(sum(filled_qtys) / len(filled_qtys)) if filled_qtys else "—",
+                "reason": "成交量数据缺失或存在 0 成交量交易日，无法计算 ADV 市场冲击成本（不填默认值）",
+            }
+        elif not filled_qtys:
+            adv_20d = int(sum(int(b.volume) for b in tail_bars) / len(tail_bars))
+            impact_cost_summary = {
+                "available": False,
+                "estimated_impact_bps": "—",
+                "adv_20d_shares": adv_20d,
+                "avg_order_qty": "—",
+                "reason": "回测期间 0 笔成交，不计算市场冲击成本",
+            }
+        else:
+            adv_20d = int(sum(int(b.volume) for b in tail_bars) / len(tail_bars))
+            avg_qty = max(1, int(round(sum(filled_qtys) / len(filled_qtys))))
+            ann_vol_pct = float(m.annualized_volatility_pct) if m.annualized_volatility_pct is not None else 0.0
+            daily_vol = (
+                Decimal(str(round((ann_vol_pct / 100.0) / math.sqrt(252.0), 6)))
+                if ann_vol_pct > 0
+                else Decimal("0.015")
+            )
+            est_bps = compute_square_root_market_impact_bps(
+                order_qty=avg_qty,
+                adv_shares=adv_20d,
+                daily_volatility=daily_vol,
+            )
+            impact_cost_summary = {
+                "available": True,
+                "estimated_impact_bps": str(est_bps),
+                "adv_20d_shares": adv_20d,
+                "avg_order_qty": avg_qty,
+                "reason": "基于最近 20 日均量 (ADV) 与平方根冲击模型估算",
+            }
+
         result_payload: dict[str, Any] = {
             "run_id": run_id,
+            "regime_breakdown": regime_breakdown,
+            "impact_cost_summary": impact_cost_summary,
             "status": "COMPLETED",
             "progress_pct": 100,
             "origin_tag": origin_summary,
@@ -2697,7 +2952,7 @@ def create_app(
     app.include_router(create_custom_strategies_router(store))
     app.include_router(create_research_v2_router(state_dir=resolved_state, lake_dir=lake_dir))
     app.include_router(create_adapters_router(lake_dir=lake_dir))
-    app.include_router(create_safety_router(safety_gatekeeper))
+    app.include_router(create_safety_router(safety_gatekeeper, supervisor=safety_supervisor))
     app.include_router(
         create_v4_router(state_dir=resolved_state, lake_dir=lake_dir, gatekeeper=safety_gatekeeper)
     )
@@ -2732,6 +2987,7 @@ def create_app(
             trader_provider=lambda: paper_autotrader,
             fetch_account=paper_transport.fetch_account_summary,
             record_risk_event=store.record_risk_event,
+            write_enabled=legacy_paper_auto_enabled,
         )
     )
 

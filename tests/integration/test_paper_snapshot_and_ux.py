@@ -21,7 +21,7 @@ def test_paper_snapshot_absent_by_default_and_reads_local_snapshot(tmp_path: Pat
     snap = {
         "available": True,
         "mode": "SHADOW_ONLINE_LOCAL_COPY",
-        "masked_account_id": "lb_papertrading_****0000",
+        "masked_account_id": "lb_papertrading_****6299",
         "region": "HK",
         "write_calls_made": 0,
         "balances": [{"currency": "HKD", "total_cash": "1000.00", "net_assets": "2000.00"}],
@@ -33,7 +33,7 @@ def test_paper_snapshot_absent_by_default_and_reads_local_snapshot(tmp_path: Pat
     assert pop_resp.status_code == 200
     pop_data = pop_resp.json()
     assert pop_data["available"] is True
-    assert pop_data["masked_account_id"] == "lb_papertrading_****0000"
+    assert pop_data["masked_account_id"] == "lb_papertrading_****6299"
     assert pop_data["holdings"][0]["symbol"] == "NVDA.US"
 
 

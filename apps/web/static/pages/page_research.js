@@ -330,7 +330,23 @@ window.AQTSPages = window.AQTSPages || {};
             '<div class="metric-card"><div class="metric-label"><span>夏普 / 索提诺</span></div><div class="metric-value sm">' + A.formatNum(m.sharpe_ratio) + '</div><div class="metric-meta">Sortino: ' + A.formatNum(m.sortino_ratio) + "</div></div>" +
             '<div class="metric-card"><div class="metric-label"><span>总交易成本</span></div><div class="metric-value sm">' + A.formatMoney(m.total_trading_cost, cur) + '</div><div class="metric-meta">成交 ' + filledCount + " 笔 / 总记录 " + res.orders.length + (rejectedLotCount > 0 ? " / 不足1手 " + rejectedLotCount : "") + "</div></div>" +
           '<div class="metric-card"><div class="metric-label">胜率 / 平仓次数</div><div class="metric-value sm">'+A.esc(winRateText)+' / '+closedTradesText+'</div></div>' +
+          (function () {
+            const imp = res.impact_cost_summary || {};
+            const bpsTxt = imp.available ? (A.esc(String(imp.estimated_impact_bps)) + " bps") : "—";
+            return '<div class="metric-card"><div class="metric-label"><span>估算市场冲击成本</span></div><div class="metric-value sm">' + bpsTxt + '</div><div class="metric-meta">' + A.esc(imp.reason || "—") + "</div></div>";
+          })() +
           "</div>" +
+          (res.regime_breakdown ? (function () {
+            const labels = { BULL: "牛市 (>+3%/20日)", BEAR: "熊市 (<-3%/20日)", SIDEWAYS: "震荡市 ([-3%,+3%])" };
+            const rows = ["BULL", "BEAR", "SIDEWAYS"].map(function (k) {
+              const r = res.regime_breakdown[k] || {};
+              const retT = (r.cumulative_return_pct && r.cumulative_return_pct !== "—") ? (A.esc(String(r.cumulative_return_pct)) + "%") : "—";
+              const shT = (r.annualized_sharpe && r.annualized_sharpe !== "—") ? A.esc(String(r.annualized_sharpe)) : "—";
+              const ddT = (r.max_drawdown_pct && r.max_drawdown_pct !== "—") ? (A.esc(String(r.max_drawdown_pct)) + "%") : "—";
+              return "<tr><td>" + A.esc(labels[k]) + '</td><td class="num">' + A.esc(String(r.days != null ? r.days : 0)) + '</td><td class="num">' + retT + '</td><td class="num">' + shT + '</td><td class="num">' + ddT + "</td></tr>";
+            }).join("");
+            return '<div class="card"><div class="card-header"><h2 class="card-title">分市场状态表现（严格历史 20 日滚动基准）</h2></div><table class="data-table"><thead><tr><th>市场状态</th><th class="num">天数</th><th class="num">累计收益</th><th class="num">年化夏普</th><th class="num">最大回撤</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
+          })() : "") +
           '<div class="card">'  +
             '<div class="card-header"><div><h2 class="card-title">净值曲线与水下回撤 (' + A.esc(res.run_id) + ")</h2></div>" +
               '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +

@@ -249,13 +249,24 @@ class _SandboxedStrategyAdapter:
         return tuple(out)
 
 
+def compute_ast_hash(source_code: str) -> str:
+    """Compute a normalized AST hash ignoring comments, blank lines, and whitespace formatting."""
+    tree = ast.parse(source_code)
+    normalized = ast.dump(tree, annotate_fields=True, include_attributes=False)
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:16]
+
+
 class StrategyLabStore:
     """SQLite persistence for AI Strategy Lab 4-gate pipeline, single-use locked validation, forward clock & fact notebook."""
 
-    def __init__(self, db_path: Path) -> None:
+    def __init__(self, db_path: Path, *, max_locked_validation_uses: int | None = None) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
+        if max_locked_validation_uses is None:
+            raw_cap = os.environ.get("AQTS_MAX_LOCKED_VALIDATION_USES", "10").strip()
+            max_locked_validation_uses = int(raw_cap) if raw_cap.isdigit() else 10
+        self._max_locked_validation_uses = max(1, int(max_locked_validation_uses))
         self._init_db()
 
     def _connect(self) -> sqlite3.Connection:
@@ -314,8 +325,23 @@ class StrategyLabStore:
                     facts_json TEXT NOT NULL,
                     created_at_utc TEXT NOT NULL
                 );
+
+                CREATE TABLE IF NOT EXISTS locked_validation_code_hashes (
+                    code_hash TEXT PRIMARY KEY,
+                    ast_hash TEXT NOT NULL DEFAULT '',
+                    first_strategy_id TEXT NOT NULL,
+                    used_at_utc TEXT NOT NULL
+                );
                 """
             )
+            cols = {
+                r["name"]
+                for r in conn.execute("PRAGMA table_info(locked_validation_code_hashes)").fetchall()
+            }
+            if "ast_hash" not in cols:
+                conn.execute(
+                    "ALTER TABLE locked_validation_code_hashes ADD COLUMN ast_hash TEXT NOT NULL DEFAULT ''"
+                )
             conn.commit()
 
     def get_settings(self) -> dict[str, Any]:
@@ -545,15 +571,38 @@ class StrategyLabStore:
         return self.get_strategy(strategy_id)  # type: ignore[return-value]
 
     def run_gate_locked_validation(self, strategy_id: str, lake_dir: Path, symbol: str = "SPY.US") -> dict[str, Any]:
-        """Gate 3: Single-use locked validation set (latest 35%). Reuse strictly forbidden!"""
+        """Gate 3: Single-use locked validation set (latest 35%). Reuse by same ID OR same code_hash strictly forbidden!"""
         with self._lock, closing(self._connect()) as conn:
             row = conn.execute("SELECT * FROM lab_strategies WHERE strategy_id = ?", (strategy_id,)).fetchone()
-        if row is None:
-            raise KeyError(f"Unknown lab strategy: {strategy_id}")
-        if bool(row["locked_validation_used"]):
-            raise LockedValidationReuseError(
-                f"策略 {strategy_id}（哈希 {row['code_hash']}）已使用过锁定验证集，严禁重复使用！"
-            )
+            if row is None:
+                raise KeyError(f"Unknown lab strategy: {strategy_id}")
+            if bool(row["locked_validation_used"]):
+                raise LockedValidationReuseError(
+                    f"策略 {strategy_id}（哈希 {row['code_hash']}）已使用过锁定验证集，严禁重复使用！"
+                )
+            total_uses_row = conn.execute(
+                "SELECT COUNT(*) AS cnt FROM locked_validation_code_hashes"
+            ).fetchone()
+            total_uses = int(total_uses_row["cnt"]) if total_uses_row else 0
+            if total_uses >= self._max_locked_validation_uses:
+                raise LockedValidationReuseError(
+                    f"锁定验证集累计使用次数已达上限 ({total_uses}/{self._max_locked_validation_uses})，"
+                    "为防止反复试探导致验证集泄露，拒绝继续评估！"
+                )
+            ast_hash = compute_ast_hash(str(row["source_code"]))
+            global_used = conn.execute(
+                """
+                SELECT first_strategy_id, used_at_utc, code_hash, ast_hash
+                FROM locked_validation_code_hashes
+                WHERE code_hash = ? OR (ast_hash != '' AND ast_hash = ?)
+                """,
+                (row["code_hash"], ast_hash),
+            ).fetchone()
+            if global_used is not None:
+                raise LockedValidationReuseError(
+                    f"代码哈希 {row['code_hash']} / AST 哈希 {ast_hash} 已由策略 {global_used['first_strategy_id']} 于 "
+                    f"{global_used['used_at_utc']} 使用过锁定验证集，换新 strategy_id 或仅改注释/空格严禁重复使用！"
+                )
 
         lake = ParquetDataLake(lake_dir)
         all_bars = lake.read_normalized(symbol)
@@ -616,6 +665,13 @@ class StrategyLabStore:
                     now,
                     strategy_id,
                 ),
+            )
+            conn.execute(
+                """
+                INSERT INTO locked_validation_code_hashes (code_hash, ast_hash, first_strategy_id, used_at_utc)
+                VALUES (?, ?, ?, ?)
+                """,
+                (row["code_hash"], ast_hash, strategy_id, now),
             )
             conn.commit()
         self._add_fact_note(strategy_id, "LOCKED_VALIDATION", "PASS" if passed else "ELIMINATED", facts)

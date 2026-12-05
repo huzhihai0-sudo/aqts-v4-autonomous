@@ -370,7 +370,7 @@ window.AQTSPages = window.AQTSPages || {};
         '<div class="form-grid">' +
           '<label>接口类型<small class="muted">支持 OpenAI 兼容、Anthropic 或外部 Agent Webhook</small>' +
             '<select id="s-ai-type"><option value="openai_compatible"' + (aiCfg.provider_type === "openai_compatible" ? " selected" : "") + '>OpenAI 兼容接口</option><option value="anthropic"' + (aiCfg.provider_type === "anthropic" ? " selected" : "") + '>Anthropic Claude</option><option value="webhook"' + (aiCfg.provider_type === "webhook" ? " selected" : "") + '>外部 Agent Webhook</option></select></label>' +
-          '<label>API 地址 (Base URL)<small class="muted">例如 https://api.openai.com/v1</small><input id="s-ai-url" value="' + A.esc(aiCfg.base_url || "") + '" /></label>' +
+          '<label>API 地址 (Base URL)<small class="muted">例如 api.openai.com/v1（含协议头）</small><input id="s-ai-url" value="' + A.esc(aiCfg.base_url || "") + '" /></label>' +
           '<label>模型名称<small class="muted">如 gpt-4o-mini / claude-3-5-sonnet</small><input id="s-ai-model" value="' + A.esc(aiCfg.model_name || "") + '" /></label>' +
           '<label>API Key（当前：' + A.esc(aiCfg.api_key_masked || "未填写") + '）<small class="muted">留空保持原密钥不变，永不明文回传</small><input id="s-ai-key" type="password" placeholder="输入新 Key 更新" /></label>' +
           '<label>每日调用预算上限（次）<small class="muted">超出后当天自动停止调用，防止产生意外费用（今日已用 ' + A.esc(aiCfg.today_usage_calls || 0) + ' 次）</small><input id="s-ai-budget" type="number" value="' + A.esc(aiCfg.daily_budget_calls || 50) + '" /></label>' +

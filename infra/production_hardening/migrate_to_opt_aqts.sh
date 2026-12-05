@@ -16,7 +16,7 @@ SIDECAR_VENV_SRC="${SIDECAR_VENV_SRC:-/root/.gemini/antigravity/scratch/aqts_pap
 UV_PY312_DIR="${UV_PY312_DIR:-/root/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu}"
 BACKUP_DIR="${BACKUP_DIR:-/root/.gemini/antigravity/scratch/aqts_backups/pre_phase9_$(date -u +%Y%m%d_%H%M%S)}"
 UNIT_BACKUP_DIR="${UNIT_BACKUP_DIR:-/root/.gemini/antigravity/scratch/aqts_backups/snapshot_014_units}"
-HTPASSWD_PATH="${HTPASSWD_PATH:-/opt/1panel/www/sites/aqts.example.com/.htpasswd}"
+HTPASSWD_PATH="${HTPASSWD_PATH:-/opt/1panel/www/sites/aqts.quoriva.eu.cc/.htpasswd}"
 APPROVED_ADAPTERS=(backtrader nautilus_trader zipline-reloaded qlib vnpy tradingagents)
 
 echo "=== AQTS V2 Production Hardening Migration ==="

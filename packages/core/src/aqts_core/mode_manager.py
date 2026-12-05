@@ -525,9 +525,13 @@ class ModeIsolatedRuntimeManager:
         transport: PaperBrokerTransport | None = None,
         account_proof: PaperAccountProof | None = None,
         now_utc: datetime | None = None,
+        gatekeeper: Any | None = None,
+        approval_token: Any | None = None,
+        signing_key: str | None = None,
     ) -> PaperOrderStatus:
-        """Gate BROKER_PAPER write execution strictly through SinglePaperExecutionGateway."""
+        """Gate BROKER_PAPER write execution strictly through SafetyGatekeeper approval token + SinglePaperExecutionGateway."""
         from aqts_broker.contracts import (
+            BrokerAuthorizationError,
             MockLongbridgePaperTransport,
             PaperRunAuthorization,
             SinglePaperExecutionGateway,
@@ -540,15 +544,35 @@ class ModeIsolatedRuntimeManager:
                     f"got {self._active_mode.value}."
                 )
             assert_no_offline_queue_replay(req.origin_mode, self._active_mode)
+            if gatekeeper is None or approval_token is None:
+                raise BrokerAuthorizationError(
+                    "Order blocked (bypass protection #5): submit_broker_paper_order requires "
+                    "SafetyGatekeeper and a single-use GatekeeperApprovalToken."
+                )
+            eff_now = now_utc or datetime.now(UTC)
+            try:
+                gatekeeper.consume_approval_token(
+                    approval_token,
+                    symbol=req.symbol,
+                    side=req.side.value,
+                    quantity=req.quantity,
+                    order_price=req.limit_price,
+                    signing_key=signing_key,
+                    now_epoch=eff_now.timestamp(),
+                )
+            except PermissionError as exc:
+                raise BrokerAuthorizationError(str(exc)) from exc
             auth = authorization or self._paper_authorization or PaperRunAuthorization()
             tx = transport or MockLongbridgePaperTransport()
+            if hasattr(tx, "set_next_gatekeeper_token"):
+                tx.set_next_gatekeeper_token(approval_token.to_header_value())
             gw = SinglePaperExecutionGateway(
                 active_mode=self._active_mode,
                 authorization=auth,
                 transport=tx,
                 account_proof=account_proof,
             )
-            return gw.submit_order(req, now_utc or datetime.now(UTC))
+            return gw.submit_order(req, eff_now)
 
     def close(self) -> None:
         """Close all cached per-mode OMS SQLite connections."""

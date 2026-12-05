@@ -30,7 +30,7 @@ _SYMBOL_RE = re.compile(r"^[A-Za-z0-9._-]{1,24}$")
 _Q2 = Decimal("0.01")
 _Q4 = Decimal("0.0001")
 
-# Default equity holdings from lb_papertrading_****0000 (strictly non-option equities)
+# Default equity holdings from lb_papertrading_****6299 (strictly non-option equities)
 DEFAULT_PAPER_HOLDING_EQUITIES: tuple[str, ...] = (
     "TSLA.US",
     "SPCX.US",

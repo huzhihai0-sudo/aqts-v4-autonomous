@@ -40,18 +40,25 @@ class HttpLongbridgePaperTransport:
     ) -> None:
         self.base_url = _validate_local_base_url(base_url)
         self.timeout_seconds = timeout_seconds
+        self._next_gatekeeper_token: str | None = None
+
+    def set_next_gatekeeper_token(self, token_header: str | None) -> None:
+        self._next_gatekeeper_token = token_header
 
     def _request_json(
         self,
         method: str,
         path: str,
         payload: dict[str, Any] | None = None,
+        extra_headers: dict[str, str] | None = None,
     ) -> dict[str, Any]:
         url = f"{self.base_url}{path}"
         data = json.dumps(payload).encode("utf-8") if payload is not None else None
         headers = {"Accept": "application/json"}
         if data is not None:
             headers["Content-Type"] = "application/json"
+        if extra_headers:
+            headers.update(extra_headers)
         req = urllib.request.Request(url, data=data, headers=headers, method=method)  # noqa: S310
         try:
             with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:  # noqa: S310
@@ -99,6 +106,11 @@ class HttpLongbridgePaperTransport:
     def fetch_account_summary(self) -> dict[str, Any]:
         return self._request_json("GET", "/v1/paper/account")
 
+    def fetch_executions(self) -> list[dict[str, Any]]:
+        data = self._request_json("GET", "/v1/paper/executions")
+        raw = data.get("executions")
+        return list(raw) if isinstance(raw, list) else []
+
     def query_account_proof(self) -> PaperAccountProof:
         data = self._request_json("GET", "/v1/paper/account-proof")
         verified_raw = str(data.get("verified_at_utc") or "")
@@ -138,7 +150,11 @@ class HttpLongbridgePaperTransport:
             "quantity": req.quantity,
             "limit_price": str(req.limit_price),
         }
-        data = self._request_json("POST", "/v1/paper/orders/submit", payload)
+        extra: dict[str, str] | None = None
+        if self._next_gatekeeper_token:
+            extra = {"X-AQTS-Gatekeeper-Token": self._next_gatekeeper_token}
+            self._next_gatekeeper_token = None
+        data = self._request_json("POST", "/v1/paper/orders/submit", payload, extra_headers=extra)
         return self._to_order_status(data)
 
     def cancel_order(self, broker_order_id: str) -> PaperOrderStatus:

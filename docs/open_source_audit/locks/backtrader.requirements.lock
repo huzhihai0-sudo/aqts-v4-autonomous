@@ -1,0 +1,4 @@
+-e file:///root/.gemini/antigravity/scratch/AQTS-RESEARCH/opensource/backtrader
+packaging==26.4
+setuptools==84.2.1
+wheel==0.48.0

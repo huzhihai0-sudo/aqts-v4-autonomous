@@ -35,6 +35,7 @@ from aqts_research.strategy_lab_v4 import (
     StrategyLabStore,
     detect_sandbox_isolation_level,
 )
+from aqts_risk.position_sizing import RiskSizingConfig, compute_risk_sized_quantity
 from aqts_risk.safety_foundation import (
     AccountRiskSnapshot,
     OrderProposal,
@@ -310,10 +311,31 @@ def create_v4_router(
         nav = Decimal(req.account_nav)
         cash = Decimal(req.available_cash)
 
+        risk_sizing_info: dict[str, Any] | None = None
         if sig and sig.side == Side.BUY:
             act = ProposalAction.BUY
-            target_notional = min(nav * Decimal("0.15"), cash)
-            qty = (int(target_notional // close_px) // lot) * lot
+            sizing_cfg = RiskSizingConfig(
+                default_risk_per_trade_pct=gatekeeper.policy.risk_per_trade_pct,
+                max_single_symbol_weight=gatekeeper.policy.max_single_symbol_weight,
+            )
+            sized = compute_risk_sized_quantity(
+                account_nav=nav,
+                entry_price=close_px,
+                strategy_id=req.strategy_id,
+                config=sizing_cfg,
+                lot_size=lot,
+            )
+            max_by_cash = (int(cash // close_px) // lot) * lot if close_px > Decimal("0") else 0
+            qty = min(sized.quantity, max_by_cash)
+            risk_sizing_info = {
+                "sized_quantity": sized.quantity,
+                "cash_capped_quantity": qty,
+                "stop_price": str(sized.stop_price),
+                "risk_budget": str(sized.risk_budget),
+                "actual_worst_case_loss": str(sized.actual_worst_case_loss),
+                "actual_risk_pct": str(sized.actual_risk_pct),
+                "reason": sized.reason,
+            }
         elif sig and sig.side == Side.SELL and req.current_symbol_qty > 0:
             act = ProposalAction.SELL
             qty = req.current_symbol_qty
@@ -353,6 +375,7 @@ def create_v4_router(
             "signal_side": sig.side.value if sig else "HOLD",
             "signal_reason": sig.reason if sig else "no_signal",
             "proposed_action": act.value,
+            "risk_sizing": risk_sizing_info,
             "proposed_quantity": qty,
             "gate_decision": risk_res.decision.value,
             "approved_quantity": risk_res.approved_quantity,

@@ -239,7 +239,7 @@ window.AQTSPages = window.AQTSPages || {};
     const paSectionHtml = paStatus
       ? '<div class="card" id="paper-auto-console">' +
           '<div class="card-header">' +
-            '<h2 class="card-title">长桥模拟盘全自动下单控制台 (BROKER_PAPER · ' + A.esc(paHealth.masked_account_id || "lb_papertrading_****0000") + ')</h2>' +
+            '<h2 class="card-title">长桥模拟盘全自动下单控制台 (BROKER_PAPER · ' + A.esc(paHealth.masked_account_id || "lb_papertrading_****6299") + ')</h2>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
               '<span class="status-pill ' + (paVerified ? "status-ok" : "status-warn") + '">' + (paVerified ? "PAPER SANDBOX VERIFIED (" + A.esc(paHealth.region || "HK") + ")" : "SIDECAR OFFLINE") + '</span>' +
               '<span class="status-pill ' + (paArmed ? "status-ok" : "status-danger") + '" id="pa-state-pill">' + (paArmed ? "全自动运行中 (ARMED)" : "已暂停 / KILL-SWITCH") + '</span>' +
@@ -297,7 +297,7 @@ window.AQTSPages = window.AQTSPages || {};
         '</div>'
       : "";
     el.innerHTML =
-      '<div class="page-header"><div class="page-title-group"><h1 class="page-title">模拟账户与长桥 Paper 自动交易</h1><p class="page-subtitle">本地 SQLite 模拟账本 + 长桥 HK 模拟盘沙盒 (lb_papertrading_****0000) · 严禁任何实盘交易</p></div>' +
+      '<div class="page-header"><div class="page-title-group"><h1 class="page-title">模拟账户与长桥 Paper 自动交易</h1><p class="page-subtitle">本地 SQLite 模拟账本 + 长桥 HK 模拟盘沙盒 (lb_papertrading_****6299) · 严禁任何实盘交易</p></div>' +
       '<div class="page-actions"><span class="status-pill status-warn"><span class="status-dot" aria-hidden="true"></span>PAPER / LOCAL SIM ONLY</span></div></div>' +
       paSectionHtml +
       '<div class="disclosure-banner disclosure-warn" role="note">' + I.icon("alert", 18) +
@@ -506,7 +506,7 @@ window.AQTSPages = window.AQTSPages || {};
         try {
           const ok = await A.confirmDialog({
             title: "确认启动长桥模拟盘全自动下单？",
-            message: "将仅针对服务端验签通过的长桥模拟盘 (lb_papertrading_****0000) 在常规交易时段每 5 分钟执行限价单巡检，严格遵守标准档风控上限。实盘永远禁止。",
+            message: "将仅针对服务端验签通过的长桥模拟盘 (lb_papertrading_****6299) 在常规交易时段每 5 分钟执行限价单巡检，严格遵守标准档风控上限。实盘永远禁止。",
             confirmText: "确认启动模拟盘自动下单",
             tone: "primary",
           });

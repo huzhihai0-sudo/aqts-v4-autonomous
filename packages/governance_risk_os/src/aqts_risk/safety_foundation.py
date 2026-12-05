@@ -14,11 +14,15 @@ Enforces:
 
 from __future__ import annotations
 
+import base64
 import hashlib
+import hmac
 import json
 import os
 import sqlite3
 import threading
+import time
+from collections.abc import Callable
 from contextlib import closing
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
@@ -77,6 +81,21 @@ class GateDecision(StrEnum):
     DRY_RUN_RECORDED = "DRY_RUN_RECORDED"
 
 
+def enforce_paper_trading_mode_at_startup(env_trading_mode: str | None = None) -> str:
+    """Fail-closed startup check: TRADING_MODE must be explicitly set to 'paper'."""
+    raw = os.environ.get("TRADING_MODE") if env_trading_mode is None else env_trading_mode
+    if raw is None or not raw.strip():
+        raise PaperModeViolationError(
+            "Startup refused: TRADING_MODE environment variable is not set; must be explicitly 'paper'."
+        )
+    normalized = raw.strip().lower()
+    if normalized != TRADING_MODE_REQUIRED:
+        raise PaperModeViolationError(
+            f"Startup refused: TRADING_MODE={raw!r} is forbidden; only TRADING_MODE='paper' is allowed."
+        )
+    return normalized
+
+
 def assert_ai_write_allowed(target_path_or_module: str) -> None:
     """Block any AI write/patch targeting risk, backtest, cost, scoring, split, or execution modules."""
     normalized = target_path_or_module.replace("\\", "/").strip()
@@ -95,7 +114,7 @@ class PaperAccountIdentity:
     trading_mode: str = "paper"
     account_channel: str = "lb_papertrading"
     paper_sandbox_verified: bool = True
-    masked_account_id: str = "lb_papertrading_****0000"
+    masked_account_id: str = "lb_papertrading_****6299"
 
 
 @dataclass(frozen=True)
@@ -111,7 +130,20 @@ class SafetyPolicyConfig:
     max_total_exposure_weight: Decimal = Decimal("0.90")
     max_single_order_notional: Decimal = Decimal("20000.00")
     max_daily_orders: int = 20
+    max_orders_per_minute: int = 5
     max_daily_loss_pct: Decimal = Decimal("0.03")
+    # 仅适用于日线级别，分钟级策略上线前必须收紧 (Applies to daily-bar strategies ONLY; tighten before intraday/minute-level go-live)
+    max_quote_age_seconds: int = 300
+    max_quote_age_note: str = "仅适用于日线级别，分钟级策略上线前必须收紧"
+    quote_feed_stall_seconds: int = 120
+    max_price_deviation_pct: Decimal = Decimal("0.10")
+    risk_per_trade_pct: Decimal = Decimal("0.01")
+    reconcile_qty_tolerance_shares: int = 0
+    reconcile_cash_tolerance_abs: Decimal = Decimal("10.00")
+    reconcile_consecutive_mismatches_to_halt: int = 2
+    execution_sync_freeze_escalation_seconds: int = 600
+    max_locked_validation_uses: int = 10
+    allow_reduce_only_stop_loss_during_kill_switch: bool = True
     allowed_symbols: tuple[str, ...] = ()
 
     def validate(self) -> None:
@@ -131,8 +163,28 @@ class SafetyPolicyConfig:
             raise ValueError("max_single_order_notional must be > 0.")
         if self.max_daily_orders <= 0:
             raise ValueError("max_daily_orders must be > 0.")
+        if self.max_orders_per_minute <= 0:
+            raise ValueError("max_orders_per_minute must be > 0.")
         if not (Decimal("0") < self.max_daily_loss_pct <= Decimal("0.25")):
             raise ValueError("max_daily_loss_pct must be in (0, 0.25].")
+        if self.max_quote_age_seconds <= 0:
+            raise ValueError("max_quote_age_seconds must be > 0.")
+        if self.quote_feed_stall_seconds <= 0:
+            raise ValueError("quote_feed_stall_seconds must be > 0.")
+        if not (Decimal("0") < self.max_price_deviation_pct <= Decimal("0.50")):
+            raise ValueError("max_price_deviation_pct must be in (0, 0.50].")
+        if not (Decimal("0") < self.risk_per_trade_pct <= Decimal("0.10")):
+            raise ValueError("risk_per_trade_pct must be in (0, 0.10].")
+        if self.reconcile_qty_tolerance_shares < 0:
+            raise ValueError("reconcile_qty_tolerance_shares must be >= 0.")
+        if self.reconcile_cash_tolerance_abs < Decimal("0"):
+            raise ValueError("reconcile_cash_tolerance_abs must be >= 0.")
+        if self.reconcile_consecutive_mismatches_to_halt < 1:
+            raise ValueError("reconcile_consecutive_mismatches_to_halt must be >= 1.")
+        if self.execution_sync_freeze_escalation_seconds < 1:
+            raise ValueError("execution_sync_freeze_escalation_seconds must be >= 1.")
+        if self.max_locked_validation_uses < 1:
+            raise ValueError("max_locked_validation_uses must be >= 1.")
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -145,7 +197,19 @@ class SafetyPolicyConfig:
             "max_total_exposure_weight": str(self.max_total_exposure_weight),
             "max_single_order_notional": str(self.max_single_order_notional),
             "max_daily_orders": self.max_daily_orders,
+            "max_orders_per_minute": self.max_orders_per_minute,
             "max_daily_loss_pct": str(self.max_daily_loss_pct),
+            "max_quote_age_seconds": self.max_quote_age_seconds,
+            "max_quote_age_note": self.max_quote_age_note,
+            "quote_feed_stall_seconds": self.quote_feed_stall_seconds,
+            "max_price_deviation_pct": str(self.max_price_deviation_pct),
+            "risk_per_trade_pct": str(self.risk_per_trade_pct),
+            "reconcile_qty_tolerance_shares": self.reconcile_qty_tolerance_shares,
+            "reconcile_cash_tolerance_abs": str(self.reconcile_cash_tolerance_abs),
+            "reconcile_consecutive_mismatches_to_halt": self.reconcile_consecutive_mismatches_to_halt,
+            "execution_sync_freeze_escalation_seconds": self.execution_sync_freeze_escalation_seconds,
+            "max_locked_validation_uses": self.max_locked_validation_uses,
+            "allow_reduce_only_stop_loss_during_kill_switch": self.allow_reduce_only_stop_loss_during_kill_switch,
             "allowed_symbols": list(self.allowed_symbols),
         }
 
@@ -161,7 +225,27 @@ class SafetyPolicyConfig:
             max_total_exposure_weight=Decimal(str(data.get("max_total_exposure_weight", "0.90"))),
             max_single_order_notional=Decimal(str(data.get("max_single_order_notional", "20000.00"))),
             max_daily_orders=int(data.get("max_daily_orders", 20)),
+            max_orders_per_minute=int(data.get("max_orders_per_minute", 5)),
             max_daily_loss_pct=Decimal(str(data.get("max_daily_loss_pct", "0.03"))),
+            max_quote_age_seconds=int(data.get("max_quote_age_seconds", 300)),
+            max_quote_age_note=str(
+                data.get("max_quote_age_note", "仅适用于日线级别，分钟级策略上线前必须收紧")
+            ),
+            quote_feed_stall_seconds=int(data.get("quote_feed_stall_seconds", 120)),
+            max_price_deviation_pct=Decimal(str(data.get("max_price_deviation_pct", "0.10"))),
+            risk_per_trade_pct=Decimal(str(data.get("risk_per_trade_pct", "0.01"))),
+            reconcile_qty_tolerance_shares=int(data.get("reconcile_qty_tolerance_shares", 0)),
+            reconcile_cash_tolerance_abs=Decimal(str(data.get("reconcile_cash_tolerance_abs", "10.00"))),
+            reconcile_consecutive_mismatches_to_halt=int(
+                data.get("reconcile_consecutive_mismatches_to_halt", 2)
+            ),
+            execution_sync_freeze_escalation_seconds=int(
+                data.get("execution_sync_freeze_escalation_seconds", 600)
+            ),
+            max_locked_validation_uses=int(data.get("max_locked_validation_uses", 10)),
+            allow_reduce_only_stop_loss_during_kill_switch=bool(
+                data.get("allow_reduce_only_stop_loss_during_kill_switch", True)
+            ),
             allowed_symbols=tuple(
                 str(s).strip().upper() for s in (data.get("allowed_symbols") or []) if str(s).strip()
             ),
@@ -183,6 +267,10 @@ class OrderProposal:
     strategy_id: str = "ai_decision"
     reason: str = ""
     actor: str = "ai_agent"
+    client_order_id: str | None = None
+    reference_price: Decimal | None = None
+    quote_timestamp_utc: datetime | None = None
+    is_stop_loss_reduce_only: bool = False
 
 
 @dataclass(frozen=True)
@@ -199,6 +287,121 @@ class AccountRiskSnapshot:
     current_daily_loss_pct: Decimal = Decimal("0.00")
     daily_orders_used: int = 0
     as_of_date: date = field(default_factory=lambda: datetime.now(UTC).date())
+
+
+@dataclass(frozen=True)
+class GatekeeperApprovalToken:
+    """Single-use, order-bound, HMAC-SHA256 signed approval token issued by SafetyGatekeeper."""
+
+    token_id: str
+    audit_id: str
+    symbol: str
+    side: str
+    quantity: int
+    order_price: str
+    issued_at_epoch: int
+    expires_at_epoch: int
+    signature: str
+
+    def canonical_payload(self) -> str:
+        return json.dumps(
+            {
+                "token_id": self.token_id,
+                "audit_id": self.audit_id,
+                "symbol": self.symbol.strip().upper(),
+                "side": self.side.strip().upper(),
+                "quantity": int(self.quantity),
+                "order_price": str(Decimal(str(self.order_price)).normalize()),
+                "issued_at_epoch": int(self.issued_at_epoch),
+                "expires_at_epoch": int(self.expires_at_epoch),
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+
+    def to_header_value(self) -> str:
+        raw = json.dumps(
+            {
+                "token_id": self.token_id,
+                "audit_id": self.audit_id,
+                "symbol": self.symbol,
+                "side": self.side,
+                "quantity": self.quantity,
+                "order_price": self.order_price,
+                "issued_at_epoch": self.issued_at_epoch,
+                "expires_at_epoch": self.expires_at_epoch,
+                "signature": self.signature,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+        return base64.urlsafe_b64encode(raw).decode("ascii")
+
+    @classmethod
+    def from_header_value(cls, header_val: str) -> GatekeeperApprovalToken:
+        try:
+            decoded = base64.urlsafe_b64decode(header_val.strip().encode("ascii"))
+            data = json.loads(decoded.decode("utf-8"))
+            return cls(
+                token_id=str(data["token_id"]),
+                audit_id=str(data["audit_id"]),
+                symbol=str(data["symbol"]).strip().upper(),
+                side=str(data["side"]).strip().upper(),
+                quantity=int(data["quantity"]),
+                order_price=str(data["order_price"]),
+                issued_at_epoch=int(data["issued_at_epoch"]),
+                expires_at_epoch=int(data["expires_at_epoch"]),
+                signature=str(data["signature"]),
+            )
+        except Exception as exc:
+            raise PermissionError(f"Malformed Gatekeeper approval token: {exc}") from exc
+
+
+def sign_gatekeeper_token_payload(canonical_payload: str, signing_key: str) -> str:
+    if not signing_key or not signing_key.strip():
+        raise PermissionError(
+            "AQTS_GATEKEEPER_SIGNING_KEY is not configured; refusing to sign/verify order token (fail-closed)."
+        )
+    return hmac.new(
+        signing_key.strip().encode("utf-8"),
+        canonical_payload.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+
+
+def verify_gatekeeper_token(
+    token: GatekeeperApprovalToken,
+    *,
+    signing_key: str,
+    symbol: str,
+    side: str,
+    quantity: int,
+    order_price: Decimal | str,
+    now_epoch: float | None = None,
+) -> None:
+    """Verify HMAC signature, expiry, and exact order field binding."""
+    expected_sig = sign_gatekeeper_token_payload(token.canonical_payload(), signing_key)
+    if not hmac.compare_digest(expected_sig, token.signature):
+        raise PermissionError("Gatekeeper approval token signature mismatch.")
+    cur_ep = now_epoch if now_epoch is not None else time.time()
+    if cur_ep > float(token.expires_at_epoch):
+        raise PermissionError("Gatekeeper approval token has expired.")
+    if token.symbol.strip().upper() != symbol.strip().upper():
+        raise PermissionError(
+            f"Gatekeeper token symbol mismatch: token={token.symbol} vs order={symbol}"
+        )
+    if token.side.strip().upper() != side.strip().upper():
+        raise PermissionError(
+            f"Gatekeeper token side mismatch: token={token.side} vs order={side}"
+        )
+    if int(token.quantity) != int(quantity):
+        raise PermissionError(
+            f"Gatekeeper token quantity mismatch: token={token.quantity} vs order={quantity}"
+        )
+    if Decimal(str(token.order_price)) != Decimal(str(order_price)):
+        raise PermissionError(
+            f"Gatekeeper token price mismatch: token={token.order_price} vs order={order_price}"
+        )
 
 
 @dataclass(frozen=True)
@@ -266,6 +469,30 @@ class ImmutableAuditStore:
                 BEGIN
                     SELECT RAISE(ABORT, 'IMMUTABLE_AUDIT_LOG_DELETE_FORBIDDEN');
                 END;
+
+                CREATE TABLE IF NOT EXISTS idempotent_order_keys (
+                    client_order_id TEXT PRIMARY KEY,
+                    first_audit_id TEXT NOT NULL,
+                    created_at_utc TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS order_rate_window (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    ts_epoch REAL NOT NULL,
+                    audit_id TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS used_approval_tokens (
+                    token_id TEXT PRIMARY KEY,
+                    audit_id TEXT NOT NULL,
+                    used_at_utc TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS stop_loss_manual_holds (
+                    symbol TEXT PRIMARY KEY,
+                    reason TEXT NOT NULL,
+                    created_at_utc TEXT NOT NULL
+                );
                 """
             )
             conn.commit()
@@ -374,14 +601,25 @@ class SafetyGatekeeper:
         *,
         initial_policy: SafetyPolicyConfig | None = None,
         env_trading_mode: str | None = None,
+        list_open_orders: Callable[[], list[str]] | None = None,
+        cancel_order: Callable[[str], Any] | None = None,
+        emergency_flatten_enabled: bool = False,
+        alert_dispatcher: Any | None = None,
     ) -> None:
         self.store = ImmutableAuditStore(db_path)
         self._lock = threading.RLock()
         self._env_trading_mode = (
             env_trading_mode
             if env_trading_mode is not None
-            else os.environ.get("TRADING_MODE", TRADING_MODE_REQUIRED)
+            else enforce_paper_trading_mode_at_startup()
         )
+        self._list_open_orders = list_open_orders
+        self._cancel_order = cancel_order
+        self._emergency_flatten_enabled = emergency_flatten_enabled
+        self._alert_dispatcher = alert_dispatcher
+        self._server_day_start_nav: dict[str, Decimal] = {}
+        self._server_latest_nav: dict[str, Decimal] = {}
+        self._last_quote_heartbeat_epoch: float | None = None
         self._policy = initial_policy or SafetyPolicyConfig()
         self._policy.validate()
         self._kill_switch_active = False
@@ -452,17 +690,150 @@ class SafetyGatekeeper:
             "recent_alerts": self.store.list_events(limit=10, severity="ALERT"),
         }
 
+    def set_alert_dispatcher(self, dispatcher: Any | None) -> None:
+        with self._lock:
+            self._alert_dispatcher = dispatcher
+
+    def _emit_alert(
+        self,
+        *,
+        event_type: str,
+        summary: str,
+        metadata: dict[str, Any] | None = None,
+    ) -> None:
+        dispatcher = self._alert_dispatcher
+        if dispatcher is None:
+            return
+        try:
+            dispatcher.send_alert(
+                event_type=event_type,
+                severity="ALERT",
+                summary=summary,
+                metadata=metadata,
+            )
+        except Exception as exc:
+            self.store.append_event(
+                event_type="ALERT_DELIVERY_FAILED",
+                actor="safety_gatekeeper",
+                severity="ALERT",
+                payload={"source_event_type": event_type, "error": f"{type(exc).__name__}: {exc}"},
+            )
+
     def trigger_kill_switch(self, reason: str, *, actor: str = "operator") -> str:
         with self._lock:
             self._kill_switch_active = True
             self._kill_switch_reason = reason.strip() or "MANUAL_KILL_SWITCH"
             self._persist_state()
-            return self.store.append_event(
+            audit_id = self.store.append_event(
                 event_type="KILL_SWITCH_TRIGGERED",
                 actor=actor,
                 severity="ALERT",
-                payload={"reason": self._kill_switch_reason},
+                payload={"reason": self._kill_switch_reason, "positions_flattened": False},
             )
+            self._emit_alert(
+                event_type="KILL_SWITCH_TRIGGERED",
+                summary=f"KillSwitch activated: {self._kill_switch_reason}",
+                metadata={"actor": actor, "audit_id": audit_id, "positions_flattened": False},
+            )
+            return audit_id
+
+    def trigger_kill_switch_with_cancel(
+        self,
+        reason: str,
+        *,
+        actor: str = "operator",
+        cancel_open_orders: bool = True,
+        max_retries: int = 3,
+        retry_backoff_sec: float = 0.05,
+        list_open_orders: Callable[[], list[str]] | None = None,
+        cancel_order: Callable[[str], Any] | None = None,
+    ) -> dict[str, Any]:
+        """Plan A KillSwitch: freeze new orders + cancel all open orders with retries; NEVER auto-flatten."""
+        audit_id = self.trigger_kill_switch(reason, actor=actor)
+        lister = list_open_orders or self._list_open_orders
+        canceller = cancel_order or self._cancel_order
+        cancelled: list[str] = []
+        failed: list[dict[str, Any]] = []
+
+        if cancel_open_orders and lister is not None and canceller is not None:
+            try:
+                open_ids = list(lister())
+            except Exception as exc:
+                err_msg = f"{type(exc).__name__}: {exc}"
+                self.store.append_event(
+                    event_type="KILL_SWITCH_LIST_ORDERS_FAILED",
+                    actor=actor,
+                    severity="ALERT",
+                    payload={"error": err_msg},
+                )
+                failed.append({"order_id": "*", "attempts": 1, "error": err_msg})
+                open_ids = []
+
+            for oid in open_ids:
+                last_err = ""
+                ok = False
+                attempts = 0
+                for attempt in range(1, max(1, max_retries) + 1):
+                    attempts = attempt
+                    try:
+                        canceller(oid)
+                        ok = True
+                        break
+                    except Exception as exc:
+                        last_err = f"{type(exc).__name__}: {exc}"
+                        if attempt < max_retries and retry_backoff_sec > 0:
+                            time.sleep(retry_backoff_sec)
+                if ok:
+                    cancelled.append(oid)
+                    self.store.append_event(
+                        event_type="KILL_SWITCH_ORDER_CANCELLED",
+                        actor=actor,
+                        severity="INFO",
+                        payload={"order_id": oid, "attempts": attempts},
+                    )
+                else:
+                    failed.append({"order_id": oid, "attempts": attempts, "error": last_err})
+                    self.store.append_event(
+                        event_type="KILL_SWITCH_CANCEL_FAILED",
+                        actor=actor,
+                        severity="ALERT",
+                        payload={"order_id": oid, "attempts": attempts, "error": last_err},
+                    )
+                    self._emit_alert(
+                        event_type="KILL_SWITCH_CANCEL_FAILED",
+                        summary=f"Failed to cancel open order after {attempts} attempts",
+                        metadata={"order_id": oid, "attempts": attempts, "error": last_err},
+                    )
+
+        return {
+            "audit_id": audit_id,
+            "kill_switch_active": True,
+            "positions_flattened": False,
+            "cancelled_order_ids": cancelled,
+            "failed_cancellations": failed,
+        }
+
+    def request_emergency_flatten(self, confirmation: str, *, actor: str = "operator") -> dict[str, Any]:
+        """Disabled by default; requires explicit operator enablement + strict confirmation token."""
+        if actor.startswith("ai"):
+            raise ProtectedModuleViolationError("AI cannot invoke emergency flatten.")
+        if not self._emergency_flatten_enabled:
+            self.store.append_event(
+                event_type="EMERGENCY_FLATTEN_DENIED_DISABLED",
+                actor=actor,
+                severity="ALERT",
+                payload={"reason": "emergency_flatten_disabled_by_default"},
+            )
+            raise PermissionError("Emergency flatten is disabled by default (Plan A).")
+        if confirmation != "CONFIRM_EMERGENCY_FLATTEN_ALL_PAPER_POSITIONS":
+            raise PermissionError("Invalid emergency flatten confirmation token.")
+        audit_id = self.store.append_event(
+            event_type="EMERGENCY_FLATTEN_AUTHORIZED",
+            actor=actor,
+            severity="ALERT",
+            payload={"status": "AUTHORIZED_BY_OPERATOR_PAPER_ONLY"},
+        )
+        return {"audit_id": audit_id, "authorized": True}
 
     def reset_kill_switch(self, confirmation: str, *, actor: str = "operator") -> str:
         if actor.startswith("ai"):
@@ -479,6 +850,38 @@ class SafetyGatekeeper:
                 severity="INFO",
                 payload={"status": "RESUMED_BY_OPERATOR"},
             )
+
+    def update_server_mtm(
+        self,
+        *,
+        as_of_date: date,
+        current_nav: Decimal,
+        day_start_nav: Decimal | None = None,
+        quote_heartbeat_epoch: float | None = None,
+    ) -> Decimal:
+        """Server-authoritative intraday MTM loss tracker (does not trust caller-supplied loss pct)."""
+        with self._lock:
+            dkey = as_of_date.isoformat()
+            if day_start_nav is not None and day_start_nav > Decimal("0"):
+                self._server_day_start_nav[dkey] = day_start_nav
+            elif dkey not in self._server_day_start_nav and current_nav > Decimal("0"):
+                self._server_day_start_nav[dkey] = current_nav
+            self._server_latest_nav[dkey] = current_nav
+            if quote_heartbeat_epoch is not None:
+                self._last_quote_heartbeat_epoch = quote_heartbeat_epoch
+            start_v = self._server_day_start_nav.get(dkey, Decimal("0"))
+            if start_v <= Decimal("0") or current_nav >= start_v:
+                return Decimal("0.0000")
+            return ((start_v - current_nav) / start_v).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+
+    def get_server_daily_loss_pct(self, as_of_date: date) -> Decimal:
+        with self._lock:
+            dkey = as_of_date.isoformat()
+            start_v = self._server_day_start_nav.get(dkey)
+            cur_v = self._server_latest_nav.get(dkey)
+            if start_v is None or cur_v is None or start_v <= Decimal("0") or cur_v >= start_v:
+                return Decimal("0.0000")
+            return ((start_v - cur_v) / start_v).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
 
     def update_policy(
         self, updates: dict[str, Any], *, actor: str = "operator"
@@ -505,17 +908,313 @@ class SafetyGatekeeper:
             )
             return new_policy
 
+    def issue_approval_token(
+        self,
+        proposal: OrderProposal,
+        eval_result: SafetyEvaluationResult,
+        *,
+        ttl_seconds: int = 60,
+        signing_key: str | None = None,
+        now_epoch: float | None = None,
+    ) -> GatekeeperApprovalToken:
+        """Issue a single-use, order-bound HMAC token ONLY for approved non-dry-run evaluations."""
+        if eval_result.dry_run:
+            raise PermissionError("Cannot issue broker execution token when dry_run=True.")
+        if eval_result.decision not in (GateDecision.APPROVE, GateDecision.REDUCE):
+            raise PermissionError(
+                f"Cannot issue broker execution token for decision={eval_result.decision.value}."
+            )
+        if eval_result.approved_quantity <= 0:
+            raise PermissionError("Cannot issue broker execution token for approved_quantity <= 0.")
+        key = (
+            signing_key
+            if signing_key is not None
+            else os.environ.get("AQTS_GATEKEEPER_SIGNING_KEY", "")
+        )
+        issued_ep = int(now_epoch if now_epoch is not None else time.time())
+        expires_ep = issued_ep + max(1, int(ttl_seconds))
+        tok_id = f"GTK-{uuid4().hex[:16]}"
+        sym = proposal.symbol.strip().upper()
+        side = proposal.action.value.upper()
+        price_str = str(proposal.order_price.normalize())
+        unsigned = GatekeeperApprovalToken(
+            token_id=tok_id,
+            audit_id=eval_result.audit_id,
+            symbol=sym,
+            side=side,
+            quantity=eval_result.approved_quantity,
+            order_price=price_str,
+            issued_at_epoch=issued_ep,
+            expires_at_epoch=expires_ep,
+            signature="",
+        )
+        sig = sign_gatekeeper_token_payload(unsigned.canonical_payload(), key)
+        return GatekeeperApprovalToken(
+            token_id=tok_id,
+            audit_id=eval_result.audit_id,
+            symbol=sym,
+            side=side,
+            quantity=eval_result.approved_quantity,
+            order_price=price_str,
+            issued_at_epoch=issued_ep,
+            expires_at_epoch=expires_ep,
+            signature=sig,
+        )
+
+    def consume_approval_token(
+        self,
+        token: GatekeeperApprovalToken,
+        *,
+        symbol: str,
+        side: str,
+        quantity: int,
+        order_price: Decimal | str,
+        signing_key: str | None = None,
+        now_epoch: float | None = None,
+    ) -> None:
+        """Verify and atomically consume a single-use approval token (blocks replay/tampering/expiry)."""
+        key = (
+            signing_key
+            if signing_key is not None
+            else os.environ.get("AQTS_GATEKEEPER_SIGNING_KEY", "")
+        )
+        try:
+            verify_gatekeeper_token(
+                token,
+                signing_key=key,
+                symbol=symbol,
+                side=side,
+                quantity=quantity,
+                order_price=order_price,
+                now_epoch=now_epoch,
+            )
+        except PermissionError as exc:
+            self.store.append_event(
+                event_type="APPROVAL_TOKEN_REJECTED",
+                actor="safety_gatekeeper",
+                severity="ALERT",
+                payload={"token_id": token.token_id, "symbol": symbol, "reason": str(exc)},
+            )
+            raise
+
+        replay_detected = False
+        with self._lock:
+            with closing(self.store._connect()) as conn:
+                try:
+                    conn.execute(
+                        "INSERT INTO used_approval_tokens (token_id, audit_id, used_at_utc) VALUES (?, ?, ?)",
+                        (token.token_id, token.audit_id, datetime.now(UTC).isoformat()),
+                    )
+                    conn.commit()
+                except sqlite3.IntegrityError:
+                    conn.rollback()
+                    replay_detected = True
+
+        if replay_detected:
+            self.store.append_event(
+                event_type="APPROVAL_TOKEN_REPLAY_BLOCKED",
+                actor="safety_gatekeeper",
+                severity="ALERT",
+                payload={"token_id": token.token_id, "symbol": symbol},
+            )
+            raise PermissionError(
+                f"Gatekeeper approval token replay rejected: {token.token_id}"
+            )
+
+        self.store.append_event(
+            event_type="APPROVAL_TOKEN_CONSUMED",
+            actor="safety_gatekeeper",
+            severity="INFO",
+            payload={"token_id": token.token_id, "audit_id": token.audit_id, "symbol": symbol},
+        )
+
+    def mark_stop_loss_failed_pending_manual(
+        self, symbol: str, reason: str, *, actor: str = "runtime_supervisor"
+    ) -> str:
+        """Mark symbol STOP_LOSS_PENDING_MANUAL after stop-loss failure: alert + block new BUY + NO auto-retry."""
+        sym = symbol.strip().upper()
+        now_iso = datetime.now(UTC).isoformat()
+        with self._lock, closing(self.store._connect()) as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO stop_loss_manual_holds (symbol, reason, created_at_utc)
+                VALUES (?, ?, ?)
+                """,
+                (sym, reason.strip() or "STOP_LOSS_EXECUTION_FAILED", now_iso),
+            )
+            conn.commit()
+        audit_id = self.store.append_event(
+            event_type="STOP_LOSS_EXECUTION_FAILED",
+            actor=actor,
+            severity="ALERT",
+            payload={
+                "symbol": sym,
+                "status": "STOP_LOSS_PENDING_MANUAL",
+                "reason": reason,
+                "auto_retry_disabled": True,
+            },
+        )
+        self._emit_alert(
+            event_type="STOP_LOSS_EXECUTION_FAILED",
+            summary=f"Stop-loss failed for {sym}; set to STOP_LOSS_PENDING_MANUAL (no auto-retry, manual action required).",
+            metadata={"symbol": sym, "status": "STOP_LOSS_PENDING_MANUAL", "audit_id": audit_id},
+        )
+        return audit_id
+
+    def clear_stop_loss_pending_manual(
+        self, symbol: str, confirmation: str, *, actor: str = "operator"
+    ) -> str:
+        if actor.startswith("ai"):
+            raise ProtectedModuleViolationError("AI cannot clear STOP_LOSS_PENDING_MANUAL.")
+        if confirmation != "CONFIRM_MANUAL_STOP_LOSS_RESOLVED":
+            raise PermissionError("Must pass confirmation='CONFIRM_MANUAL_STOP_LOSS_RESOLVED'.")
+        sym = symbol.strip().upper()
+        with self._lock, closing(self.store._connect()) as conn:
+            conn.execute("DELETE FROM stop_loss_manual_holds WHERE symbol = ?", (sym,))
+            conn.commit()
+        return self.store.append_event(
+            event_type="STOP_LOSS_MANUAL_HOLD_CLEARED",
+            actor=actor,
+            severity="INFO",
+            payload={"symbol": sym},
+        )
+
+    def list_stop_loss_pending_manual(self) -> dict[str, dict[str, str]]:
+        with self._lock, closing(self.store._connect()) as conn:
+            rows = conn.execute(
+                "SELECT symbol, reason, created_at_utc FROM stop_loss_manual_holds ORDER BY symbol ASC"
+            ).fetchall()
+        return {
+            str(r["symbol"]): {
+                "status": "STOP_LOSS_PENDING_MANUAL",
+                "reason": str(r["reason"]),
+                "created_at_utc": str(r["created_at_utc"]),
+            }
+            for r in rows
+        }
+
+    def evaluate_stop_loss_proposal(
+        self,
+        *,
+        symbol: str,
+        market: Market,
+        entry_price: Decimal,
+        current_price: Decimal,
+        stop_loss_pct: Decimal,
+        held_qty: int,
+        lot_size: int,
+        strategy_id: str,
+        snapshot: AccountRiskSnapshot,
+        account: PaperAccountIdentity,
+        is_halted: bool = False,
+        actor: str = "runtime_supervisor",
+        now_epoch: float | None = None,
+    ) -> dict[str, Any]:
+        """Generate a reduce-only stop-loss proposal and route it strictly through SafetyGatekeeper (never direct order)."""
+        from aqts_risk.position_sizing import evaluate_stop_loss_trigger
+
+        sym = symbol.strip().upper()
+        stop_px = (entry_price * (Decimal("1") - stop_loss_pct)).quantize(
+            Decimal("0.0001"), rounding=ROUND_HALF_UP
+        )
+        sl_eval = evaluate_stop_loss_trigger(
+            stop_price=stop_px,
+            bar_open=current_price,
+            bar_low=current_price,
+            is_halted=is_halted,
+        )
+        if not sl_eval.triggered:
+            return {"triggered": False, "status": sl_eval.status}
+
+        holds = self.list_stop_loss_pending_manual()
+        if sym in holds:
+            return {
+                "triggered": True,
+                "status": "STOP_LOSS_PENDING_MANUAL",
+                "auto_retry_blocked": True,
+                "evaluation": None,
+            }
+
+        if not sl_eval.executable or sl_eval.expected_exit_price is None:
+            audit_id = self.mark_stop_loss_failed_pending_manual(
+                sym, f"{sl_eval.status}: {sl_eval.limitation_note}", actor=actor
+            )
+            return {
+                "triggered": True,
+                "status": "STOP_LOSS_PENDING_MANUAL",
+                "audit_id": audit_id,
+                "evaluation": None,
+            }
+
+        coid = f"SL:{strategy_id}:{sym}:{snapshot.as_of_date.isoformat()}"
+        prop = OrderProposal(
+            symbol=sym,
+            market=market,
+            action=ProposalAction.SELL,
+            quantity=held_qty,
+            order_price=sl_eval.expected_exit_price,
+            lot_size=lot_size,
+            strategy_id=strategy_id,
+            reason=f"STOP_LOSS_PROPOSAL:{sl_eval.status}(stop={sl_eval.stop_price})",
+            actor=actor,
+            client_order_id=coid,
+            is_stop_loss_reduce_only=True,
+        )
+        res = self.evaluate_proposal(prop, snapshot, account, now_epoch=now_epoch)
+        self.store.append_event(
+            event_type="STOP_LOSS_PROPOSAL_RECORDED",
+            actor=actor,
+            severity="ALERT",
+            payload={
+                "symbol": sym,
+                "decision": res.decision.value,
+                "approved_quantity": res.approved_quantity,
+                "dry_run": res.dry_run,
+                "dispatched_to_broker": False,
+                "stop_price": str(sl_eval.stop_price),
+                "expected_exit_price": str(sl_eval.expected_exit_price),
+                "gap_slippage_occurred": sl_eval.gap_slippage_occurred,
+                "audit_id": res.audit_id,
+            },
+        )
+        return {
+            "triggered": True,
+            "status": sl_eval.status,
+            "proposal": prop,
+            "evaluation": res,
+            "dispatched_to_broker": False,
+        }
+
     def evaluate_proposal(
         self,
         proposal: OrderProposal,
         snapshot: AccountRiskSnapshot,
         account: PaperAccountIdentity,
+        *,
+        now_epoch: float | None = None,
     ) -> SafetyEvaluationResult:
         with self._lock:
-            now_iso = datetime.now(UTC).isoformat()
+            now_dt = datetime.now(UTC)
+            now_iso = now_dt.isoformat()
+            cur_epoch = now_epoch if now_epoch is not None else now_dt.timestamp()
             today_str = snapshot.as_of_date.isoformat()
             sym = proposal.symbol.strip().upper()
+            clean_coid = (proposal.client_order_id or "").strip() or None
             reasons: list[str] = []
+
+            def _record_idempotency_and_rate(audit_id: str) -> None:
+                with closing(self.store._connect()) as conn:
+                    if clean_coid:
+                        conn.execute(
+                            "INSERT OR IGNORE INTO idempotent_order_keys (client_order_id, first_audit_id, created_at_utc) VALUES (?, ?, ?)",
+                            (clean_coid, audit_id, now_iso),
+                        )
+                    conn.execute(
+                        "INSERT INTO order_rate_window (ts_epoch, audit_id) VALUES (?, ?)",
+                        (cur_epoch, audit_id),
+                    )
+                    conn.execute("DELETE FROM order_rate_window WHERE ts_epoch < ?", (cur_epoch - 120.0,))
+                    conn.commit()
 
             def _finish(
                 decision: GateDecision,
@@ -523,6 +1222,7 @@ class SafetyGatekeeper:
                 *,
                 alert: bool = False,
                 event_type: str = "RISK_EVALUATION",
+                consume_idempotency_and_rate: bool = False,
             ) -> SafetyEvaluationResult:
                 audit_id = self.store.append_event(
                     event_type=event_type,
@@ -539,8 +1239,22 @@ class SafetyGatekeeper:
                         "reasons": reasons,
                         "dry_run": self._policy.dry_run,
                         "strategy_id": proposal.strategy_id,
+                        "client_order_id": clean_coid,
                     },
                 )
+                if consume_idempotency_and_rate:
+                    _record_idempotency_and_rate(audit_id)
+                if alert:
+                    self._emit_alert(
+                        event_type=event_type,
+                        summary=f"Safety gate {decision.value}: {', '.join(reasons) or event_type}",
+                        metadata={
+                            "symbol": sym,
+                            "decision": decision.value,
+                            "strategy_id": proposal.strategy_id,
+                            "audit_id": audit_id,
+                        },
+                    )
                 return SafetyEvaluationResult(
                     audit_id=audit_id,
                     decision=decision,
@@ -571,30 +1285,130 @@ class SafetyGatekeeper:
                     GateDecision.FREEZE, 0, alert=True, event_type="NON_PAPER_ACCOUNT_BLOCKED"
                 )
 
-            # E. Persistent KillSwitch
-            if self._kill_switch_active:
-                reasons.append(f"KILL_SWITCH_ACTIVE:{self._kill_switch_reason}")
-                return _finish(GateDecision.FREEZE, 0)
+            # Identify strictly reduce-only stop-loss sell proposals
+            is_strict_reduce_only_sl = bool(
+                proposal.is_stop_loss_reduce_only
+                and proposal.action == ProposalAction.SELL
+                and proposal.quantity > 0
+                and proposal.quantity <= snapshot.current_symbol_qty
+            )
 
-            # C5. Daily loss circuit breaker (halts trading for the rest of the day + ALERT)
+            # Manual stop-loss hold check (STOP_LOSS_PENDING_MANUAL): block new BUY AND block auto-retry stop-loss
+            with closing(self.store._connect()) as conn:
+                sl_hold = conn.execute(
+                    "SELECT reason FROM stop_loss_manual_holds WHERE symbol = ?", (sym,)
+                ).fetchone()
+            if sl_hold is not None:
+                if proposal.action == ProposalAction.BUY:
+                    reasons.append(f"STOP_LOSS_PENDING_MANUAL_BUY_BLOCKED:{sym}")
+                    return _finish(GateDecision.REJECT, 0, alert=True, event_type="STOP_LOSS_MANUAL_HOLD_BLOCKED")
+                if proposal.is_stop_loss_reduce_only:
+                    reasons.append(f"STOP_LOSS_PENDING_MANUAL_NO_AUTO_RETRY:{sym}")
+                    return _finish(GateDecision.REJECT, 0, alert=False, event_type="STOP_LOSS_AUTO_RETRY_BLOCKED")
+
+            # E. Persistent KillSwitch (strictly reduce-only stop-loss may pass if configured)
+            if self._kill_switch_active:
+                if is_strict_reduce_only_sl and self._policy.allow_reduce_only_stop_loss_during_kill_switch:
+                    reasons.append("REDUCE_ONLY_STOP_LOSS_PERMITTED_DURING_KILL_SWITCH")
+                else:
+                    reasons.append(f"KILL_SWITCH_ACTIVE:{self._kill_switch_reason}")
+                    return _finish(GateDecision.FREEZE, 0)
+
+            # C5. Daily loss circuit breaker (server-authoritative MTM overrides untrusted caller 0%)
+            server_loss_pct = self.get_server_daily_loss_pct(snapshot.as_of_date)
+            effective_daily_loss_pct = max(server_loss_pct, snapshot.current_daily_loss_pct)
             if self._daily_halt_date == today_str:
-                reasons.append(f"DAILY_LOSS_HALT_ACTIVE:{self._daily_halt_reason}")
-                return _finish(GateDecision.FREEZE, 0)
-            if snapshot.current_daily_loss_pct >= self._policy.max_daily_loss_pct:
+                if is_strict_reduce_only_sl and self._policy.allow_reduce_only_stop_loss_during_kill_switch:
+                    reasons.append("REDUCE_ONLY_STOP_LOSS_PERMITTED_DURING_DAILY_HALT")
+                else:
+                    reasons.append(f"DAILY_LOSS_HALT_ACTIVE:{self._daily_halt_reason}")
+                    return _finish(GateDecision.FREEZE, 0)
+            if effective_daily_loss_pct >= self._policy.max_daily_loss_pct:
                 self._daily_halt_date = today_str
                 self._daily_halt_reason = (
-                    f"daily_loss_{snapshot.current_daily_loss_pct}_exceeded_{self._policy.max_daily_loss_pct}"
+                    f"daily_loss_{effective_daily_loss_pct}_exceeded_{self._policy.max_daily_loss_pct}"
+                    f"(server_mtm={server_loss_pct})"
                 )
                 self._persist_state()
-                reasons.append(f"DAILY_LOSS_CIRCUIT_BREAKER:{self._daily_halt_reason}")
-                return _finish(
-                    GateDecision.FREEZE, 0, alert=True, event_type="DAILY_LOSS_CIRCUIT_BREAKER"
+                if is_strict_reduce_only_sl and self._policy.allow_reduce_only_stop_loss_during_kill_switch:
+                    reasons.append("REDUCE_ONLY_STOP_LOSS_PERMITTED_DURING_DAILY_HALT")
+                else:
+                    reasons.append(f"DAILY_LOSS_CIRCUIT_BREAKER:{self._daily_halt_reason}")
+                    return _finish(
+                        GateDecision.FREEZE, 0, alert=True, event_type="DAILY_LOSS_CIRCUIT_BREAKER"
+                    )
+
+            # Task 6A. Quote feed stall auto-pause
+            if (
+                self._last_quote_heartbeat_epoch is not None
+                and (cur_epoch - self._last_quote_heartbeat_epoch) > self._policy.quote_feed_stall_seconds
+            ):
+                gap_s = round(cur_epoch - self._last_quote_heartbeat_epoch, 1)
+                reasons.append(
+                    f"QUOTE_FEED_STALLED:{gap_s}s>{self._policy.quote_feed_stall_seconds}s"
                 )
+                return _finish(GateDecision.FREEZE, 0, alert=True, event_type="QUOTE_FEED_STALLED")
+
+            # Task 6B. Stale quote & abnormal price jump checks
+            if proposal.quote_timestamp_utc is not None:
+                q_age = cur_epoch - proposal.quote_timestamp_utc.timestamp()
+                if q_age > self._policy.max_quote_age_seconds:
+                    reasons.append(
+                        f"STALE_QUOTE_DATA:{round(q_age, 1)}s>{self._policy.max_quote_age_seconds}s"
+                    )
+                    return _finish(GateDecision.REJECT, 0, alert=True, event_type="STALE_QUOTE_DATA")
+            if proposal.reference_price is not None and proposal.reference_price > Decimal("0"):
+                dev = abs(proposal.order_price - proposal.reference_price) / proposal.reference_price
+                if dev > self._policy.max_price_deviation_pct:
+                    reasons.append(
+                        f"ABNORMAL_PRICE_JUMP:{dev:.4f}>{self._policy.max_price_deviation_pct}"
+                    )
+                    return _finish(GateDecision.REJECT, 0, alert=True, event_type="ABNORMAL_PRICE_JUMP")
 
             # HOLD requires no execution
             if proposal.action == ProposalAction.HOLD:
                 reasons.append("HOLD_NO_ORDER")
                 return _finish(GateDecision.DRY_RUN_RECORDED if self._policy.dry_run else GateDecision.APPROVE, 0)
+
+            # Task 2A. Persistent order idempotency check (if client_order_id missing/blank,
+            # deterministically generate & record AUTO:<hash> so duplicate unnamed orders are blocked!)
+            if not clean_coid:
+                auto_sig = (
+                    f"{proposal.strategy_id}|{sym}|{proposal.action.value}|"
+                    f"{proposal.quantity}|{proposal.order_price}|{today_str}"
+                )
+                clean_coid = f"AUTO:{hashlib.sha256(auto_sig.encode('utf-8')).hexdigest()[:16]}"
+            with closing(self.store._connect()) as conn:
+                dup = conn.execute(
+                    "SELECT first_audit_id FROM idempotent_order_keys WHERE client_order_id = ?",
+                    (clean_coid,),
+                ).fetchone()
+            if dup is not None:
+                reasons.append(f"DUPLICATE_CLIENT_ORDER_ID:{clean_coid}(first={dup['first_audit_id']})")
+                return _finish(
+                    GateDecision.REJECT,
+                    0,
+                    alert=False,
+                    event_type="DUPLICATE_ORDER_BLOCKED",
+                )
+
+            # Task 2B. Per-minute sliding window rate limit (exempt strictly reduce-only stop-loss so urgent exits are never starved)
+            with closing(self.store._connect()) as conn:
+                row_cnt = conn.execute(
+                    "SELECT COUNT(*) AS cnt FROM order_rate_window WHERE ts_epoch >= ?",
+                    (cur_epoch - 60.0,),
+                ).fetchone()
+                recent_1m = int(row_cnt["cnt"]) if row_cnt else 0
+            if recent_1m >= self._policy.max_orders_per_minute and not is_strict_reduce_only_sl:
+                reasons.append(
+                    f"ORDER_RATE_LIMIT_EXCEEDED:{recent_1m}/{self._policy.max_orders_per_minute}_per_min"
+                )
+                return _finish(
+                    GateDecision.REJECT,
+                    0,
+                    alert=True,
+                    event_type="ORDER_RATE_LIMIT_EXCEEDED",
+                )
 
             # Basic validity
             if proposal.quantity <= 0 or proposal.order_price <= Decimal("0") or proposal.lot_size <= 0:
@@ -713,6 +1527,11 @@ class SafetyGatekeeper:
                 return _finish(
                     GateDecision.REDUCE if reduced else GateDecision.DRY_RUN_RECORDED,
                     qty,
+                    consume_idempotency_and_rate=True,
                 )
 
-            return _finish(GateDecision.REDUCE if reduced else GateDecision.APPROVE, qty)
+            return _finish(
+                GateDecision.REDUCE if reduced else GateDecision.APPROVE,
+                qty,
+                consume_idempotency_and_rate=True,
+            )

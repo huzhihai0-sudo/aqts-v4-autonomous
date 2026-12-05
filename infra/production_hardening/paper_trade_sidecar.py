@@ -11,7 +11,11 @@ STRICTLY PAPER SANDBOX ONLY:
 
 from __future__ import annotations
 
+import base64
 import gc
+import hashlib
+import hmac
+import json
 import os
 import re
 import threading
@@ -24,7 +28,7 @@ from pathlib import Path
 from typing import Any
 
 import uvicorn
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from longbridge.openapi import (
     Config,
     OrderSide,
@@ -134,6 +138,22 @@ class PaperOrderSubmitIn(BaseModel):
     limit_price: str
 
 
+def validate_paper_account_channels(channels: list[str] | None) -> list[str]:
+    """Fail-closed check: channels must be non-empty and contain ONLY 'lb_papertrading'."""
+    cleaned = [str(c).strip() for c in (channels or []) if str(c).strip()]
+    if not cleaned:
+        raise PermissionError(
+            "Refusing to activate TradeContext: account channels list is empty or missing (fail-closed)."
+        )
+    non_paper = [c for c in cleaned if c != "lb_papertrading"]
+    if non_paper:
+        raise PermissionError(
+            f"Refusing to activate TradeContext: non-paper account channel(s) detected: {non_paper!r} "
+            f"(all channels={cleaned!r}). Only 'lb_papertrading' is permitted."
+        )
+    return cleaned
+
+
 class PaperTradeManager:
     """Thread-safe Longbridge PAPER-ONLY TradeContext manager."""
 
@@ -145,7 +165,7 @@ class PaperTradeManager:
         self._last_error: str | None = None
         self._paper_verified = False
         self._account_channel = ""
-        self._masked_account_id = "lb_papertrading_****0000"
+        self._masked_account_id = "lb_papertrading_****6299"
         self._region = "HK"
         self._verified_at_utc: datetime | None = None
         self._started_at = time.monotonic()
@@ -165,11 +185,7 @@ class PaperTradeManager:
             str(getattr(ch, "account_channel", "") or "").strip()
             for ch in (getattr(pos_resp, "channels", None) or [])
         ]
-        if "lb_papertrading" not in channels:
-            raise PermissionError(
-                f"Refusing to activate TradeContext: account_channel {channels!r} "
-                "is NOT 'lb_papertrading'."
-            )
+        validate_paper_account_channels(channels)
 
         bal_resp = ctx.account_balance()
         currencies = {str(getattr(b, "currency", "") or "").upper() for b in (bal_resp or [])}
@@ -198,6 +214,9 @@ class PaperTradeManager:
                 self._connection_state = "DISCONNECTED"
                 self._paper_verified = False
                 self._last_error = self._safe_err(exc)
+                raise PermissionError(
+                    f"Paper sidecar startup aborted (fail-closed): {self._last_error}"
+                ) from exc
 
     def shutdown(self) -> None:
         with self._lock:
@@ -410,6 +429,124 @@ class PaperTradeManager:
             "message": "Submitted to Longbridge Paper Sandbox (lb_papertrading)",
         }
 
+    def list_today_executions(self) -> dict[str, Any]:
+        """Read-only today_executions() enriched via order_detail(order_id) for real charge_detail fees, currency & side."""
+        try:
+            ctx = self._ensure_verified_ctx()
+            execs = ctx.today_executions() or []
+            order_sides: dict[str, str] = {}
+            try:
+                for o in ctx.today_orders() or []:
+                    oid = str(getattr(o, "order_id", "") or "").strip()
+                    sd = str(getattr(o, "side", "") or "").upper()
+                    if oid and ("BUY" in sd or "SELL" in sd):
+                        order_sides[oid] = "BUY" if "BUY" in sd else "SELL"
+            except Exception:
+                pass
+
+            # Cache order_detail(order_id) per unique order_id for real charge_detail.total_amount & currency
+            order_details: dict[str, Any] = {}
+            order_exec_qty_totals: dict[str, int] = {}
+            for ex in execs:
+                oid = str(getattr(ex, "order_id", "") or "").strip()
+                qty = int(Decimal(str(getattr(ex, "quantity", 0))))
+                if oid:
+                    order_exec_qty_totals[oid] = order_exec_qty_totals.get(oid, 0) + max(0, qty)
+                    if oid not in order_details:
+                        try:
+                            order_details[oid] = ctx.order_detail(oid)
+                        except Exception:
+                            order_details[oid] = None
+
+            order_fee_remaining: dict[str, Decimal] = {}
+            order_fill_counts: dict[str, int] = {}
+            for ex in execs:
+                oid = str(getattr(ex, "order_id", "") or "").strip()
+                if oid:
+                    order_fill_counts[oid] = order_fill_counts.get(oid, 0) + 1
+            for oid, od in order_details.items():
+                cd = getattr(od, "charge_detail", None) if od is not None else None
+                tot = getattr(cd, "total_amount", None) if cd is not None else None
+                if tot is not None:
+                    order_fee_remaining[oid] = Decimal(str(tot)).quantize(Decimal("0.01"))
+
+            seen_per_order: dict[str, int] = {}
+            rows: list[dict[str, Any]] = []
+            for ex in execs:
+                oid = str(getattr(ex, "order_id", "") or "").strip()
+                tid = str(getattr(ex, "trade_id", "") or "").strip()
+                sym = str(getattr(ex, "symbol", "") or "").strip().upper()
+                qty = int(Decimal(str(getattr(ex, "quantity", 0))))
+                od = order_details.get(oid)
+
+                raw_side = str(getattr(ex, "side", "") or "").upper()
+                od_side = str(getattr(od, "side", "") or "").upper() if od is not None else ""
+                if "BUY" in raw_side:
+                    side = "BUY"
+                elif "SELL" in raw_side:
+                    side = "SELL"
+                elif oid in order_sides:
+                    side = order_sides[oid]
+                elif "BUY" in od_side:
+                    side = "BUY"
+                elif "SELL" in od_side:
+                    side = "SELL"
+                else:
+                    side = "UNKNOWN"
+
+                # Currency: prefer OrderDetail.currency, else strict .US/.HK suffix only (never default unknown!)
+                od_ccy = str(getattr(od, "currency", "") or "").strip().upper() if od is not None else ""
+                if od_ccy:
+                    ccy = od_ccy
+                elif sym.endswith(".HK"):
+                    ccy = "HKD"
+                elif sym.endswith(".US"):
+                    ccy = "USD"
+                else:
+                    ccy = ""
+
+                # Fee: prorate OrderDetail.charge_detail.total_amount across fills of same order_id
+                fee_val = Decimal("0.00")
+                fee_src = "ORDER_DETAIL_CHARGE_UNAVAILABLE"
+                if oid in order_fee_remaining:
+                    seen_per_order[oid] = seen_per_order.get(oid, 0) + 1
+                    tot_fills = order_fill_counts.get(oid, 1)
+                    if seen_per_order[oid] >= tot_fills:
+                        fee_val = max(Decimal("0.00"), order_fee_remaining[oid])
+                        order_fee_remaining[oid] = Decimal("0.00")
+                    else:
+                        tot_q = max(1, order_exec_qty_totals.get(oid, qty))
+                        share = (order_fee_remaining[oid] * Decimal(qty) / Decimal(tot_q)).quantize(Decimal("0.01"))
+                        fee_val = max(Decimal("0.00"), min(share, order_fee_remaining[oid]))
+                        order_fee_remaining[oid] -= fee_val
+                    fee_src = "ORDER_DETAIL_CHARGE_DETAIL"
+
+                done_at = getattr(ex, "trade_done_at", None)
+                done_iso = (
+                    done_at.astimezone(UTC).isoformat()
+                    if isinstance(done_at, datetime) and done_at.tzinfo is not None
+                    else (done_at.replace(tzinfo=UTC).isoformat() if isinstance(done_at, datetime) else datetime.now(UTC).isoformat())
+                )
+                rows.append(
+                    {
+                        "trade_id": tid,
+                        "order_id": oid,
+                        "symbol": sym,
+                        "side": side,
+                        "quantity": qty,
+                        "price": str(getattr(ex, "price", "0")),
+                        "fee": str(fee_val),
+                        "fee_source": fee_src,
+                        "trade_done_at_utc": done_iso,
+                        "currency": ccy,
+                    }
+                )
+            return {"executions": rows, "count": len(rows)}
+        except PermissionError as exc:
+            raise HTTPException(status_code=403, detail=self._safe_err(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail=self._safe_err(exc)) from exc
+
     def cancel_order(self, broker_order_id: str) -> dict[str, Any]:
         oid = broker_order_id.strip()
         if not oid:
@@ -462,6 +599,11 @@ def get_paper_account() -> dict[str, Any]:
     return manager.account_summary()
 
 
+@app.get("/v1/paper/executions")
+def get_paper_executions() -> dict[str, Any]:
+    return manager.list_today_executions()
+
+
 @app.get("/v1/paper/orders/by-intent/{intent_id}")
 def get_paper_order_by_intent(intent_id: str) -> dict[str, Any]:
     found = manager.find_order_by_intent(intent_id)
@@ -470,8 +612,103 @@ def get_paper_order_by_intent(intent_id: str) -> dict[str, Any]:
     return {"found": True, "order": found}
 
 
+_TOKEN_LOCK = threading.RLock()
+_USED_GATEKEEPER_TOKEN_IDS: set[str] = set()
+_SIDECAR_STARTED_AT_EPOCH: int = int(time.time())
+
+
+def verify_sidecar_gatekeeper_token(
+    token_header: str | None,
+    req: PaperOrderSubmitIn,
+    *,
+    now_epoch: float | None = None,
+    started_at_epoch: int | None = None,
+) -> dict[str, Any]:
+    """Fail-closed HMAC-SHA256 + restart-epoch + expiry + order-binding + single-use token guard for /v1/paper/orders/submit."""
+    signing_key = os.environ.get("AQTS_GATEKEEPER_SIGNING_KEY", "").strip()
+    if not signing_key:
+        raise HTTPException(
+            status_code=403,
+            detail="AQTS_GATEKEEPER_SIGNING_KEY is not configured in sidecar; order writes refused (fail-closed).",
+        )
+    if not token_header or not token_header.strip():
+        raise HTTPException(
+            status_code=403,
+            detail="Missing X-AQTS-Gatekeeper-Token header; direct sidecar order submission forbidden.",
+        )
+    try:
+        decoded = base64.urlsafe_b64decode(token_header.strip().encode("ascii"))
+        data = json.loads(decoded.decode("utf-8"))
+        token_id = str(data["token_id"])
+        audit_id = str(data["audit_id"])
+        sym = str(data["symbol"]).strip().upper()
+        side = str(data["side"]).strip().upper()
+        qty = int(data["quantity"])
+        px_str = str(Decimal(str(data["order_price"])).normalize())
+        issued_ep = int(data["issued_at_epoch"])
+        expires_ep = int(data["expires_at_epoch"])
+        sig = str(data["signature"])
+    except Exception as exc:
+        raise HTTPException(status_code=403, detail=f"Invalid Gatekeeper token format: {exc}") from exc
+
+    canonical = json.dumps(
+        {
+            "token_id": token_id,
+            "audit_id": audit_id,
+            "symbol": sym,
+            "side": side,
+            "quantity": qty,
+            "order_price": px_str,
+            "issued_at_epoch": issued_ep,
+            "expires_at_epoch": expires_ep,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    expected_sig = hmac.new(
+        signing_key.encode("utf-8"), canonical.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+    if not hmac.compare_digest(expected_sig, sig):
+        raise HTTPException(status_code=403, detail="Gatekeeper token signature mismatch.")
+
+    eff_started = _SIDECAR_STARTED_AT_EPOCH if started_at_epoch is None else int(started_at_epoch)
+    if issued_ep < eff_started:
+        raise HTTPException(
+            status_code=403,
+            detail="Gatekeeper token was issued before sidecar startup (restart anti-replay).",
+        )
+
+    cur_ep = now_epoch if now_epoch is not None else time.time()
+    if cur_ep > float(expires_ep):
+        raise HTTPException(status_code=403, detail="Gatekeeper token has expired.")
+
+    if sym != req.symbol.strip().upper():
+        raise HTTPException(status_code=403, detail="Gatekeeper token symbol mismatch.")
+    if side != req.side.strip().upper():
+        raise HTTPException(status_code=403, detail="Gatekeeper token side mismatch.")
+    if qty != int(req.quantity):
+        raise HTTPException(status_code=403, detail="Gatekeeper token quantity mismatch.")
+    try:
+        req_px = Decimal(str(req.limit_price))
+    except (InvalidOperation, ValueError) as exc:
+        raise HTTPException(status_code=400, detail="Invalid limit_price.") from exc
+    if Decimal(px_str) != req_px:
+        raise HTTPException(status_code=403, detail="Gatekeeper token price mismatch.")
+
+    with _TOKEN_LOCK:
+        if token_id in _USED_GATEKEEPER_TOKEN_IDS:
+            raise HTTPException(status_code=403, detail="Gatekeeper token replay rejected.")
+        _USED_GATEKEEPER_TOKEN_IDS.add(token_id)
+
+    return {"token_id": token_id, "audit_id": audit_id}
+
+
 @app.post("/v1/paper/orders/submit")
-def post_submit_paper_order(req: PaperOrderSubmitIn) -> dict[str, Any]:
+def post_submit_paper_order(
+    req: PaperOrderSubmitIn,
+    x_aqts_gatekeeper_token: str | None = Header(default=None, alias="X-AQTS-Gatekeeper-Token"),
+) -> dict[str, Any]:
+    verify_sidecar_gatekeeper_token(x_aqts_gatekeeper_token, req)
     return manager.submit_limit_order(req)
 
 

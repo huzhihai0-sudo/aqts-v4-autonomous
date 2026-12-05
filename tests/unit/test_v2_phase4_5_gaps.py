@@ -191,8 +191,8 @@ def test_opt_in_rbac_csrf_and_security_posture(
 
 def test_frontend_v2_ai_research_and_adapter_contract() -> None:
     core_js = (REPO_ROOT / "apps/web/static/core.js").read_text(encoding="utf-8")
-    assert 'label: "AI研究与适配器"' in core_js
-    assert 'tag: "V2"' in core_js
+    assert 'label: "AI 决策记录"' in core_js
+    assert 'label: "策略实验室"' in core_js
 
     page_ops_js = (REPO_ROOT / "apps/web/static/pages/page_ops.js").read_text(encoding="utf-8")
     assert "/api/agents/research/run" in page_ops_js

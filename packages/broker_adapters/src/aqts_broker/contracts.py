@@ -143,7 +143,8 @@ class PaperAccountProof:
         if not acct:
             raise BrokerAuthorizationError("masked_account_id must be non-empty.")
         mask_count = acct.count("*") + acct.count("•")
-        if mask_count < 2 or re.search(r"[A-Za-z0-9]{10,}", acct):
+        acct_body = acct.removeprefix("lb_papertrading_")
+        if mask_count < 2 or re.search(r"[0-9]{6,}|[A-Za-z0-9]{10,}", acct_body):
             raise BrokerAuthorizationError(
                 "masked_account_id must be masked (at least 2 mask chars, no raw unmasked IDs)."
             )

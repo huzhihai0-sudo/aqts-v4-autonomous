@@ -571,7 +571,7 @@ def test_mode_isolated_runtime_manager_and_routes(tmp_path: Path) -> None:
             {
                 "available": True,
                 "mode": "SHADOW_ONLINE_LOCAL_COPY",
-                "masked_account_id": "lb_papertrading_****0000",
+                "masked_account_id": "lb_papertrading_****6299",
                 "region": "HK",
                 "write_calls_made": 0,
                 "balances": [{"currency": "HKD", "total_cash": "7577132.52"}],
@@ -678,12 +678,43 @@ def test_mode_isolated_runtime_manager_and_routes(tmp_path: Path) -> None:
             data_version="v1",
             origin_mode=RuntimeMode.BROKER_PAPER,
         )
-        with pytest.raises(BrokerAuthorizationError, match="NOT approved"):
+        with pytest.raises(BrokerAuthorizationError, match="bypass protection"):
             mgr.submit_broker_paper_order(req, now_utc=now)
+
+        from aqts_risk.safety_foundation import (
+            AccountRiskSnapshot,
+            OrderProposal,
+            PaperAccountIdentity,
+            ProposalAction,
+            SafetyGatekeeper,
+            SafetyPolicyConfig,
+        )
+
+        gk = SafetyGatekeeper(
+            tmp_path / "mode_safety.db",
+            initial_policy=SafetyPolicyConfig(dry_run=False, allowed_symbols=("AAPL.US",)),
+            env_trading_mode="paper",
+        )
+        prop = OrderProposal(
+            symbol="AAPL.US",
+            market=Market.US,
+            action=ProposalAction.BUY,
+            quantity=1,
+            order_price=Decimal("200.00"),
+            client_order_id="PAP-001",
+        )
+        eval_res = gk.evaluate_proposal(
+            prop,
+            AccountRiskSnapshot(account_nav=Decimal("100000"), available_cash=Decimal("50000")),
+            PaperAccountIdentity(),
+            now_epoch=now.timestamp(),
+        )
+        test_key = "unit-test-ephemeral-signing-key-only"
+        tok = gk.issue_approval_token(prop, eval_res, signing_key=test_key, now_epoch=now.timestamp())
 
         proof = PaperAccountProof(
             provider="LONGBRIDGE",
-            masked_account_id="LB****0000",
+            masked_account_id="LB****6299",
             region="HK",
             paper_header_enforced=True,
             server_verified_paper_token=True,
@@ -706,7 +737,14 @@ def test_mode_isolated_runtime_manager_and_routes(tmp_path: Path) -> None:
         )
         transport = MockLongbridgePaperTransport(account_proof=proof)
         status = mgr.submit_broker_paper_order(
-            req, authorization=auth, transport=transport, account_proof=proof, now_utc=now
+            req,
+            authorization=auth,
+            transport=transport,
+            account_proof=proof,
+            now_utc=now,
+            gatekeeper=gk,
+            approval_token=tok,
+            signing_key=test_key,
         )
         assert status.is_paper is True
         assert transport.submitted_calls == 1

@@ -22,6 +22,11 @@ from aqts_risk.safety_foundation import (
 
 class KillSwitchTriggerReq(BaseModel):
     reason: str = Field(default="MANUAL_KILL_SWITCH", max_length=200)
+    cancel_open_orders: bool = True
+
+
+class EmergencyFlattenReq(BaseModel):
+    confirmation: str = Field(..., min_length=1, max_length=100)
 
 
 class KillSwitchResetReq(BaseModel):
@@ -36,7 +41,17 @@ class SafetyPolicyUpdateReq(BaseModel):
     max_total_exposure_weight: str | None = None
     max_single_order_notional: str | None = None
     max_daily_orders: int | None = None
+    max_orders_per_minute: int | None = None
     max_daily_loss_pct: str | None = None
+    max_quote_age_seconds: int | None = None
+    quote_feed_stall_seconds: int | None = None
+    max_price_deviation_pct: str | None = None
+    risk_per_trade_pct: str | None = None
+    reconcile_qty_tolerance_shares: int | None = None
+    reconcile_cash_tolerance_abs: str | None = None
+    reconcile_consecutive_mismatches_to_halt: int | None = None
+    execution_sync_freeze_escalation_seconds: int | None = None
+    max_locked_validation_uses: int | None = None
     allowed_symbols: list[str] | None = None
     trading_mode: str | None = None
     allow_margin: bool | None = None
@@ -51,6 +66,7 @@ class EvaluateProposalReq(BaseModel):
     lot_size: int = 1
     strategy_id: str = "ai_decision"
     reason: str = ""
+    client_order_id: str | None = None
     account_nav: str = "100000.00"
     available_cash: str = "100000.00"
     current_symbol_mv: str = "0.00"
@@ -72,7 +88,7 @@ def _dec(raw: str, name: str) -> Decimal:
     return v
 
 
-def create_safety_router(gatekeeper: SafetyGatekeeper) -> APIRouter:
+def create_safety_router(gatekeeper: SafetyGatekeeper, supervisor: Any | None = None) -> APIRouter:
     router = APIRouter(prefix="/api/v4/safety", tags=["safety-v4"])
 
     @router.get("/status")
@@ -81,8 +97,19 @@ def create_safety_router(gatekeeper: SafetyGatekeeper) -> APIRouter:
 
     @router.post("/kill-switch")
     def trigger_kill_switch(req: KillSwitchTriggerReq) -> dict[str, Any]:
-        audit_id = gatekeeper.trigger_kill_switch(req.reason, actor="operator")
-        return {"audit_id": audit_id, "status": gatekeeper.get_status()}
+        result = gatekeeper.trigger_kill_switch_with_cancel(
+            req.reason,
+            actor="operator",
+            cancel_open_orders=req.cancel_open_orders,
+        )
+        return {**result, "status": gatekeeper.get_status()}
+
+    @router.post("/emergency-flatten")
+    def emergency_flatten(req: EmergencyFlattenReq) -> dict[str, Any]:
+        try:
+            return gatekeeper.request_emergency_flatten(req.confirmation, actor="operator")
+        except PermissionError as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
 
     @router.post("/kill-switch/reset")
     def reset_kill_switch(req: KillSwitchResetReq) -> dict[str, Any]:
@@ -121,6 +148,7 @@ def create_safety_router(gatekeeper: SafetyGatekeeper) -> APIRouter:
             strategy_id=req.strategy_id,
             reason=req.reason,
             actor="ai_agent",
+            client_order_id=req.client_order_id,
         )
         snap = AccountRiskSnapshot(
             account_nav=_dec(req.account_nav, "account_nav"),
@@ -161,5 +189,36 @@ def create_safety_router(gatekeeper: SafetyGatekeeper) -> APIRouter:
                 limit=limit, event_type=event_type, severity=severity
             ),
         }
+
+    @router.post("/alerts/test")
+    def send_test_alert() -> dict[str, Any]:
+        dispatcher = getattr(gatekeeper, "_alert_dispatcher", None)
+        if dispatcher is None:
+            raise HTTPException(status_code=503, detail="Telegram alert dispatcher is not configured.")
+        res = dispatcher.send_alert(
+            event_type="ALERT_CHANNEL_SELF_TEST",
+            severity="INFO",
+            summary="AQTS Paper Trading Telegram alert self-test",
+            metadata={"mode": "paper"},
+        )
+        return {
+            "delivered": res.delivered,
+            "channel": res.channel,
+            "attempts": res.attempts,
+            "error": res.error,
+            "audit_id": res.audit_id,
+        }
+
+    @router.get("/supervisor/status")
+    def get_supervisor_status() -> dict[str, Any]:
+        if supervisor is None:
+            return {"configured": False}
+        return {"configured": True, **supervisor.get_status()}
+
+    @router.post("/supervisor/tick")
+    def run_supervisor_tick() -> dict[str, Any]:
+        if supervisor is None:
+            raise HTTPException(status_code=503, detail="RuntimeSafetySupervisor is not configured.")
+        return supervisor.run_cycle().to_dict()
 
     return router

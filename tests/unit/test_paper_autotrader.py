@@ -148,7 +148,10 @@ def test_http_transport_rejects_non_localhost_urls() -> None:
     assert tx.base_url == "http://127.0.0.1:8013"
 
 
-def test_paper_auto_api_routes_and_config_update(tmp_path: Path) -> None:
+def test_paper_auto_api_routes_and_config_update(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("AQTS_ENABLE_LEGACY_PAPER_AUTO", "1")
     app = create_app(state_dir=tmp_path / "state")
     client = TestClient(app)
 

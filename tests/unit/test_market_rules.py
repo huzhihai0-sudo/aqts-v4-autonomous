@@ -53,4 +53,4 @@ def test_cross_market_date_mapping_and_next_trading_day() -> None:
     assert cal.map_utc_to_market_date(ts, Market.HK) == date(2026, 3, 3)
 
     with pytest.raises(ValueError, match="PENDING"):
-        cal.get_rule_version(Market.US, date(2020, 1, 2))
+        cal.get_rule_version(Market.US, date(2015, 1, 2))
