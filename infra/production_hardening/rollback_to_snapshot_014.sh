@@ -7,10 +7,10 @@ if [ "${1:-}" = "--apply" ]; then
   APPLY=1
 fi
 
-SNAPSHOT_DIR="${SNAPSHOT_DIR:-/root/.gemini/antigravity/scratch/aqts}"
+SNAPSHOT_DIR="${SNAPSHOT_DIR:?must set SNAPSHOT_DIR to pre-hardening snapshot path}"
 SNAPSHOT_COMMIT="6b86c6213092fd5a7c8c0a5c817655a0fd6e3942"
-UNIT_BACKUP_DIR="${UNIT_BACKUP_DIR:-/root/.gemini/antigravity/scratch/aqts_backups/snapshot_014_units}"
-CONFIG_ZIP="${CONFIG_ZIP:-/root/.gemini/antigravity/scratch/aqts_recovery/release_014_prod_cutover/AQTS_V2_PROD_DEPLOY_CONFIGS_014.zip}"
+UNIT_BACKUP_DIR="${UNIT_BACKUP_DIR:-/var/backups/snapshot_014_units}"
+CONFIG_ZIP="${CONFIG_ZIP:-/var/backups/AQTS_V2_PROD_DEPLOY_CONFIGS_014.zip}"
 
 echo "=== AQTS V2 Deterministic Rollback to Snapshot 014 ($SNAPSHOT_COMMIT) ==="
 echo "Mode: $([ "$APPLY" -eq 1 ] && echo APPLY || echo DRY_RUN)"

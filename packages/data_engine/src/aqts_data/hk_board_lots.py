@@ -40,6 +40,10 @@ class HkBoardLotResolution:
     effective_date: str
 
 
+class UnknownHkBoardLotError(ValueError):
+    """Raised when an HKEX symbol has no authoritative board-lot mapping (fail-closed)."""
+
+
 def canonicalize_hk_symbol(symbol: str) -> str:
     """Normalize leading-zero HK tickers (e.g. '0700.HK' / '00700.HK' -> '700.HK')."""
     clean = symbol.strip().upper()
@@ -107,10 +111,26 @@ def resolve_hk_board_lot(
             effective_date=DEFAULT_EFFECTIVE_DATE,
         )
 
-    return HkBoardLotResolution(
-        symbol=symbol,
-        canonical_symbol=canonical,
-        lot_size=100,
-        source="FALLBACK_DEFAULT_100",
-        effective_date=DEFAULT_EFFECTIVE_DATE,
+    if canonical.startswith("SYN_"):
+        syn_alias = canonicalize_hk_symbol(canonical[4:])
+        if syn_alias in json_table:
+            return HkBoardLotResolution(
+                symbol=symbol,
+                canonical_symbol=canonical,
+                lot_size=json_table[syn_alias],
+                source="SYNTHETIC_HKEX_ALIAS",
+                effective_date=eff_date,
+            )
+        if syn_alias in DEFAULT_HK_BOARD_LOTS:
+            return HkBoardLotResolution(
+                symbol=symbol,
+                canonical_symbol=canonical,
+                lot_size=DEFAULT_HK_BOARD_LOTS[syn_alias],
+                source="SYNTHETIC_HKEX_ALIAS",
+                effective_date=DEFAULT_EFFECTIVE_DATE,
+            )
+
+    raise UnknownHkBoardLotError(
+        f"Unknown HKEX board-lot size for symbol {symbol!r} (canonical={canonical!r}); "
+        "fail-closed without default 100 fallback."
     )

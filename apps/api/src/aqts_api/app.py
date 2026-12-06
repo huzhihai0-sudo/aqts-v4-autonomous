@@ -60,7 +60,7 @@ from aqts_core.runtime_mode import RuntimeMode, parse_runtime_mode
 from aqts_core.types import Currency, Market, RiskAction, Side
 from aqts_data.bar_finality import assess_bar_finality
 from aqts_data.duckdb_analytics import DuckDBAnalyticsEngine
-from aqts_data.hk_board_lots import resolve_hk_board_lot
+from aqts_data.hk_board_lots import UnknownHkBoardLotError, resolve_hk_board_lot
 from aqts_data.market_rules import MarketCalendarService
 from aqts_data.parquet_lake import ParquetDataLake
 from aqts_data.quality import DataQualityValidator
@@ -852,11 +852,14 @@ def create_app(
                     raw_lot = info.get("lot_size")
                     if isinstance(raw_lot, int) and raw_lot > 0:
                         live_lot = raw_lot
-        resolved = resolve_hk_board_lot(
-            symbol,
-            override_path=_hk_master_path if _hk_master_path.exists() else None,
-            live_lot_size=live_lot,
-        )
+        try:
+            resolved = resolve_hk_board_lot(
+                symbol,
+                override_path=_hk_master_path if _hk_master_path.exists() else None,
+                live_lot_size=live_lot,
+            )
+        except UnknownHkBoardLotError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         _lot_size_cache[symbol] = resolved.lot_size
         return resolved.lot_size
 
@@ -1333,9 +1336,12 @@ def create_app(
                 "source": "US_EQUITY_1_SHARE",
                 "effective_date": "2026-12-01",
             }
-        res = resolve_hk_board_lot(
-            sym, override_path=_hk_master_path if _hk_master_path.exists() else None
-        )
+        try:
+            res = resolve_hk_board_lot(
+                sym, override_path=_hk_master_path if _hk_master_path.exists() else None
+            )
+        except UnknownHkBoardLotError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         return {
             "symbol": res.symbol,
             "canonical_symbol": res.canonical_symbol,

@@ -6,6 +6,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import UTC, date, datetime
@@ -160,7 +161,10 @@ def main() -> None:
     hkma_map = fetch_hkma_eeri_daily(date(2024, 12, 20), date(2026, 12, 4))
 
     legacy_path = Path(
-        "/root/.gemini/antigravity/scratch/aqts_runtime_state/parquet_lake/fx/usdhkd_pit.json"
+        os.environ.get(
+            "AQTS_LEGACY_FX_PATH",
+            "/var/lib/aqts/parquet_lake/fx/usdhkd_pit.json",
+        )
     )
     legacy_cmp: dict[str, Any] = {"available": legacy_path.exists()}
     if legacy_path.exists():

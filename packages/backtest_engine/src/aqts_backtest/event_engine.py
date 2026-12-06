@@ -26,6 +26,7 @@ from aqts_data.corporate_actions import (
     CorporateActionProcessor,
     assert_supported_corporate_action,
 )
+from aqts_data.hk_board_lots import resolve_hk_board_lot
 from aqts_data.market_rules import MarketCalendarService
 from aqts_portfolio.multi_currency_ledger import (
     DailyPortfolioSnapshot,
@@ -402,7 +403,14 @@ class EventDrivenBacktestEngine:
                     still_pending[sym] = sig
                     continue
 
-                lot_size = self._lot_sizes.get(sym, 100 if bar.market == Market.HK else 1)
+                if bar.market == Market.HK:
+                    lot_size = (
+                        self._lot_sizes[sym]
+                        if sym in self._lot_sizes
+                        else resolve_hk_board_lot(sym).lot_size
+                    )
+                else:
+                    lot_size = self._lot_sizes.get(sym, 1)
                 held = ledger.positions.get(sym)
                 held_qty = held.quantity if held is not None else 0
 

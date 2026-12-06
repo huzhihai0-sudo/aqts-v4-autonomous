@@ -20,7 +20,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 for sub in ("packages/core/src", "packages/data_engine/src"):
     sys.path.insert(0, str(REPO_ROOT / sub))
 
@@ -262,6 +262,12 @@ def cmd_ingest() -> None:
     shutil.rmtree(old_norm, ignore_errors=True)
     shutil.rmtree(staging_lake_dir, ignore_errors=True)
 
+    live_lake = ParquetDataLake(LAKE_DIR)
+    manifest_summary = live_lake.rebuild_manifest()
+    integrity_errors = live_lake.verify_integrity()
+    if integrity_errors:
+        raise RuntimeError(f"Post-ingest manifest integrity check failed: {integrity_errors[:5]}")
+
     summary = {
         "generated_at_utc": now_utc.isoformat(),
         "price_basis": "FORWARD_ADJUSTED_OHLC",
@@ -269,6 +275,7 @@ def cmd_ingest() -> None:
         "target_range": [TARGET_START.isoformat(), TARGET_END.isoformat()],
         "total_symbols": len(bars_by_symbol),
         "total_bars_written": total_bars,
+        "manifest_rebuild": manifest_summary,
         "count_ge_5y": sum(1 for r in report_rows if r["years"] >= 5.0),
         "count_3y_to_5y": sum(1 for r in report_rows if 3.0 <= r["years"] < 5.0),
         "count_1y_to_3y": sum(1 for r in report_rows if 1.0 <= r["years"] < 3.0),
@@ -281,9 +288,21 @@ def cmd_ingest() -> None:
     print(
         f"INGEST DONE! total_bars={total_bars}, >=5y={summary['count_ge_5y']}, "
         f"3-5y={summary['count_3y_to_5y']}, 1-3y={summary['count_1y_to_3y']}, "
-        f"<1y={summary['count_lt_1y']}, err/empty={summary['count_empty_or_error']}",
+        f"<1y={summary['count_lt_1y']}, err/empty={summary['count_empty_or_error']}, "
+        f"manifest_files={manifest_summary['files_indexed']}",
         flush=True,
     )
+
+
+def cmd_rebuild_manifest() -> None:
+    from aqts_data.parquet_lake import ParquetDataLake
+
+    lake = ParquetDataLake(LAKE_DIR)
+    summary = lake.rebuild_manifest()
+    errors = lake.verify_integrity()
+    if errors:
+        raise SystemExit(f"Manifest integrity check failed: {errors[:5]}")
+    print(json.dumps({"integrity_ok": True, **summary}, indent=2), flush=True)
 
 
 if __name__ == "__main__":
@@ -294,5 +313,9 @@ if __name__ == "__main__":
         cmd_fetch()
     elif cmd == "ingest":
         cmd_ingest()
+    elif cmd == "rebuild-manifest":
+        cmd_rebuild_manifest()
     else:
-        raise SystemExit("Usage: backfill_longbridge_history.py [export-symbols|fetch|ingest]")
+        raise SystemExit(
+            "Usage: backfill_longbridge_history.py [export-symbols|fetch|ingest|rebuild-manifest]"
+        )

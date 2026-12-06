@@ -7,15 +7,15 @@ if [ "${1:-}" = "--apply" ]; then
   APPLY=1
 fi
 
-SRC_REPO="${SRC_REPO:-/root/.gemini/antigravity/scratch/aqts_v2_wt/remediation_014}"
-SRC_STATE="${SRC_STATE:-/root/.gemini/antigravity/scratch/aqts_runtime_state}"
-SECRETS_SRC="${SECRETS_SRC:-/root/.gemini/antigravity/scratch/aqts_paper_secrets}"
-ISOLATED_ENVS_SRC="${ISOLATED_ENVS_SRC:-/root/.gemini/antigravity/scratch/AQTS-RESEARCH/isolated_envs}"
-WEB_VENV_SRC="${WEB_VENV_SRC:-/root/.gemini/antigravity/scratch/aqts_venv_py312}"
-SIDECAR_VENV_SRC="${SIDECAR_VENV_SRC:-/root/.gemini/antigravity/scratch/aqts_paper_probe_venv}"
-UV_PY312_DIR="${UV_PY312_DIR:-/root/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu}"
-BACKUP_DIR="${BACKUP_DIR:-/root/.gemini/antigravity/scratch/aqts_backups/pre_phase9_$(date -u +%Y%m%d_%H%M%S)}"
-UNIT_BACKUP_DIR="${UNIT_BACKUP_DIR:-/root/.gemini/antigravity/scratch/aqts_backups/snapshot_014_units}"
+SRC_REPO="${SRC_REPO:?must set SRC_REPO to source repository path}"
+SRC_STATE="${SRC_STATE:-/var/lib/aqts}"
+SECRETS_SRC="${SECRETS_SRC:-/etc/aqts}"
+ISOLATED_ENVS_SRC="${ISOLATED_ENVS_SRC:-/opt/aqts/isolated_envs}"
+WEB_VENV_SRC="${WEB_VENV_SRC:-/opt/aqts/venv_web}"
+SIDECAR_VENV_SRC="${SIDECAR_VENV_SRC:-/opt/aqts/venv_sidecar}"
+UV_PY312_DIR="${UV_PY312_DIR:-/opt/aqts/python312}"
+BACKUP_DIR="${BACKUP_DIR:-/var/backups/aqts_pre_phase9_$(date -u +%Y%m%d_%H%M%S)}"
+UNIT_BACKUP_DIR="${UNIT_BACKUP_DIR:-/var/backups/snapshot_014_units}"
 HTPASSWD_PATH="${HTPASSWD_PATH:-/opt/1panel/www/sites/aqts.quoriva.eu.cc/.htpasswd}"
 APPROVED_ADAPTERS=(backtrader nautilus_trader zipline-reloaded qlib vnpy tradingagents)
 

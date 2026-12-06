@@ -16,7 +16,7 @@ from uuid import uuid4
 
 from aqts_backtest.cost_model import CostMode, VersionedCostModel
 from aqts_backtest.event_engine import EventDrivenBacktestEngine
-from aqts_core.data_models import NormalizedBar
+from aqts_core.data_models import BarInterval, NormalizedBar
 from aqts_core.types import Currency, Market, Side, Signal
 from aqts_data.hk_board_lots import resolve_hk_board_lot
 from aqts_data.parquet_lake import ParquetDataLake

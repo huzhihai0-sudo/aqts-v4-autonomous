@@ -43,7 +43,7 @@ def default_isolated_envs_root() -> Path:
     env_override = os.environ.get("AQTS_ISOLATED_ENVS_DIR", "").strip()
     if env_override:
         return Path(env_override)
-    return Path("/root/.gemini/antigravity/scratch/AQTS-RESEARCH/isolated_envs")
+    return Path("/opt/aqts/isolated_envs")
 
 
 def _sanitized_subprocess_env() -> dict[str, str]:

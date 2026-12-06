@@ -248,7 +248,10 @@ def test_cross_market_holiday_mtm_uses_prior_close_without_dropping_dates_or_loo
             d1: [("US1.US", Market.US, Side.BUY), ("HK1.HK", Market.HK, Side.BUY)],
         }
     )
-    out = EventDrivenBacktestEngine(cost_model=VersionedCostModel(CostMode.ZERO)).run(
+    out = EventDrivenBacktestEngine(
+        cost_model=VersionedCostModel(CostMode.ZERO),
+        lot_sizes={"US1.US": 1, "HK1.HK": 100},
+    ).run(
         bars_by_symbol={"US1.US": us_bars, "HK1.HK": hk_bars},
         strategy=strat,
         initial_cash_by_currency={

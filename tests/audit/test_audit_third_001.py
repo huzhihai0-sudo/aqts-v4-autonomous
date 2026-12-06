@@ -240,7 +240,10 @@ def test_hkd_fx_translation_is_separate_from_trade_profit() -> None:
         )
     )
     bars = tuple(_mk_bar("A", Market.HK, day, "10", "10", "10", "10") for day in d)
-    out = EventDrivenBacktestEngine(cost_model=VersionedCostModel(CostMode.ZERO)).run(
+    out = EventDrivenBacktestEngine(
+        cost_model=VersionedCostModel(CostMode.ZERO),
+        lot_sizes={"A": 100},
+    ).run(
         {"A": bars},
         _ScriptedStrategy(
             {d[0]: [("A", Market.HK, Side.BUY)], d[2]: [("A", Market.HK, Side.SELL)]}
@@ -305,7 +308,7 @@ def test_hk_open_preceding_us_publication_cannot_fill() -> None:
             ),
         )
     )
-    out = EventDrivenBacktestEngine().run(
+    out = EventDrivenBacktestEngine(lot_sizes={"H": 100, "U": 1}).run(
         {"H": hk, "U": (us,)},
         _ScriptedStrategy({dates[0]: [("H", Market.HK, Side.BUY)]}),
         {Currency.HKD: Decimal(10000)},

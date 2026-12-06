@@ -24,7 +24,7 @@ from aqts_research.adapter_gateway import (
     serialize_bars_for_adapter,
 )
 
-ISOLATED_ENVS = Path("/root/.gemini/antigravity/scratch/AQTS-RESEARCH/isolated_envs")
+ISOLATED_ENVS = Path(os.environ.get("AQTS_ISOLATED_ENVS_DIR", "/opt/aqts/isolated_envs"))
 
 
 def _make_req(project_id: str, market: str = "US", symbol: str = "SYN_CMP.US") -> AdapterRequest:

@@ -13,6 +13,7 @@ from contextlib import contextmanager
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -313,6 +314,65 @@ class ParquetDataLake:
                 except Exception as exc:
                     errors.append(f"CORRUPTED_PARQUET:{rel}:{exc}")
         return errors
+
+    def rebuild_manifest(self) -> dict[str, Any]:
+        """Atomically rebuild lake_manifest.json from verified files on disk without relaxing checks."""
+        files_map: dict[str, dict[str, Any]] = {}
+        now_iso = datetime.now(UTC).isoformat()
+        norm_count = 0
+        raw_count = 0
+
+        norm_dir = self.root / "normalized"
+        for pq_file in sorted(norm_dir.rglob("*.parquet")):
+            _ensure_within(pq_file, self.root)
+            table = pq.read_table(pq_file)
+            origin_tag = "UNKNOWN"
+            provider = "UNKNOWN"
+            if table.num_rows > 0:
+                if "origin_tag" in table.column_names:
+                    origin_tag = str(table.column("origin_tag")[0].as_py() or "UNKNOWN")
+                if "provider" in table.column_names:
+                    provider = str(table.column("provider")[0].as_py() or "UNKNOWN")
+            rel = str(pq_file.relative_to(self.root))
+            files_map[rel] = {
+                "sha256": _sha256_file(pq_file),
+                "size_bytes": pq_file.stat().st_size,
+                "origin_tag": origin_tag,
+                "provider": provider,
+                "updated_at_utc": now_iso,
+            }
+            norm_count += 1
+
+        raw_dir = self.root / "raw"
+        if raw_dir.exists():
+            for raw_file in sorted(raw_dir.rglob("*.json")):
+                _ensure_within(raw_file, self.root)
+                origin_tag = "UNKNOWN"
+                provider = "UNKNOWN"
+                try:
+                    payload = json.loads(raw_file.read_text(encoding="utf-8"))
+                    if isinstance(payload, dict):
+                        origin_tag = str(payload.get("origin_tag", "UNKNOWN"))
+                        provider = str(payload.get("provider", "UNKNOWN"))
+                except (OSError, json.JSONDecodeError):
+                    pass
+                rel = str(raw_file.relative_to(self.root))
+                files_map[rel] = {
+                    "sha256": _sha256_file(raw_file),
+                    "size_bytes": raw_file.stat().st_size,
+                    "origin_tag": origin_tag,
+                    "provider": provider,
+                    "updated_at_utc": now_iso,
+                }
+                raw_count += 1
+
+        self._write_json_atomic(self._manifest_path, {"files": files_map})
+        return {
+            "files_indexed": len(files_map),
+            "normalized_files": norm_count,
+            "raw_files": raw_count,
+            "manifest_path": str(self._manifest_path),
+        }
 
     def create_snapshot(self, snapshot_id: str) -> Path:
         """Freeze an immutable research snapshot of normalized Parquet partitions."""

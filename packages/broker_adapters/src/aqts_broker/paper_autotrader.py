@@ -595,7 +595,20 @@ class PaperAutoTrader:
                 )
                 continue
 
-            lot_size = max(1, self._resolve_lot_size(sym)) if sym.endswith(".HK") else 1
+            if sym.endswith(".HK"):
+                try:
+                    lot_size = max(1, self._resolve_lot_size(sym))
+                except ValueError as exc:
+                    decisions.append(
+                        {
+                            "symbol": sym,
+                            "action": "SKIPPED_UNKNOWN_BOARD_LOT",
+                            "reason": str(exc),
+                        }
+                    )
+                    continue
+            else:
+                lot_size = 1
             target_notional = min(cfg.order_notional_target, cfg.max_order_notional)
             raw_qty = int((target_notional / last_px).to_integral_value(rounding=ROUND_DOWN))
             qty = (raw_qty // lot_size) * lot_size

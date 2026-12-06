@@ -13,7 +13,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from aqts_core.types import Market, Side
-from aqts_data.hk_board_lots import resolve_hk_board_lot
+from aqts_data.hk_board_lots import UnknownHkBoardLotError, resolve_hk_board_lot
 from aqts_data.parquet_lake import ParquetDataLake
 from aqts_research.ai_decision_engine import (
     AIDecisionStore,
@@ -307,7 +307,10 @@ def create_v4_router(
         trend_label = "UPTREND" if sma5 > sma20 else ("DOWNTREND" if sma5 < sma20 else "SIDEWAYS")
 
         mkt = latest.market
-        lot = resolve_hk_board_lot(sym).lot_size if mkt == Market.HK else 1
+        try:
+            lot = resolve_hk_board_lot(sym).lot_size if mkt == Market.HK else 1
+        except UnknownHkBoardLotError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         nav = Decimal(req.account_nav)
         cash = Decimal(req.available_cash)
 

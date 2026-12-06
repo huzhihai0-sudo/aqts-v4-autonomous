@@ -49,7 +49,10 @@ def test_multi_market_backtest_with_split_halted_day_and_repeatability() -> None
         available_at_utc=datetime(2026, 1, 5, 0, 0, tzinfo=UTC),
         value=Decimal("2"),
     )
-    engine = EventDrivenBacktestEngine(cost_model=VersionedCostModel(CostMode.BASE))
+    engine = EventDrivenBacktestEngine(
+        cost_model=VersionedCostModel(CostMode.BASE),
+        lot_sizes={"SYN_U.US": 1, "SYN_H.HK": 100},
+    )
     out1 = engine.run(
         bars_by_symbol={"SYN_U.US": us_with_gap, "SYN_H.HK": hk},
         strategy=BuyAndHoldStrategy(),

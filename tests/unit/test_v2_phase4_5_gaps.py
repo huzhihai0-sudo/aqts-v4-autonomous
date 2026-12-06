@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ from fastapi.testclient import TestClient
 from aqts_api.app import create_app
 from aqts_core.runtime_mode import RuntimeMode
 from aqts_data.hk_board_lots import (
+    UnknownHkBoardLotError,
     canonicalize_hk_symbol,
     resolve_hk_board_lot,
 )
@@ -38,13 +40,73 @@ def test_hk_board_lot_resolution_and_api(tmp_path: Path) -> None:
 
     app = create_app(state_dir=tmp_path / "lot_state", runtime_mode=RuntimeMode.OFFLINE_REPLAY)
     with TestClient(app) as client:
-        for sym, expected in [("1810.HK", 200), ("0700.HK", 100), ("9618.HK", 50)]:
+        for sym, expected in [("1810.HK", 200), ("0700.HK", 100), ("9618.HK", 50), ("SYN_0700.HK", 100)]:
             resp = client.get(f"/api/market-data/board-lots?symbol={sym}&market=HK")
             assert resp.status_code == 200
             data = resp.json()
             assert data["market"] == "HK"
             assert data["lot_size"] == expected
             assert data["effective_date"] == "2026-12-01"
+
+        # BUG-003: unknown HK symbols MUST fail closed rather than defaulting to 100
+        with pytest.raises(UnknownHkBoardLotError):
+            resolve_hk_board_lot("UNKNOWN999.HK")
+        with pytest.raises(UnknownHkBoardLotError):
+            resolve_hk_board_lot("99999.HK")
+
+        unk_resp = client.get("/api/market-data/board-lots?symbol=UNKNOWN999.HK&market=HK")
+        assert unk_resp.status_code == 422
+        assert "fail-closed" in unk_resp.json()["detail"].lower()
+
+        unk_order = client.post(
+            "/api/sim/orders",
+            json={
+                "symbol": "UNKNOWN999.HK",
+                "market": "HK",
+                "side": "BUY",
+                "quantity": 100,
+                "price": "50.00",
+                "idempotency_key": "bug003-unk-hk-1",
+            },
+        )
+        assert unk_order.status_code == 422
+        assert "board-lot" in unk_order.json()["detail"].lower()
+
+    from datetime import date
+    from decimal import Decimal
+    from aqts_backtest.cost_model import CostMode, VersionedCostModel
+    from aqts_backtest.event_engine import EventDrivenBacktestEngine
+    from aqts_core.types import Currency, Market
+    from aqts_data.parquet_lake import ParquetDataLake
+    from aqts_data.importers import generate_synthetic_bars
+    from aqts_strategy.builtins import BuyAndHoldStrategy
+
+    unk_bars = generate_synthetic_bars(
+        "UNKNOWN999.HK", Market.HK, date(2026, 1, 2), 15, Decimal("50.00")
+    )
+    ParquetDataLake(tmp_path / "lot_state" / "parquet_lake").write_normalized_incremental(unk_bars)
+    with TestClient(app) as client:
+        unk_bt = client.post(
+            "/api/backtests/run",
+            json={
+                "symbols": ["UNKNOWN999.HK"],
+                "market": "HK",
+                "strategy_id": "buy_and_hold",
+                "start_date": "2026-01-02",
+                "end_date": "2026-06-30",
+            },
+        )
+        assert unk_bt.status_code == 422
+        assert "board-lot" in unk_bt.json()["detail"].lower()
+
+    eng = EventDrivenBacktestEngine(cost_model=VersionedCostModel(CostMode.BASE))
+    with pytest.raises(UnknownHkBoardLotError):
+        eng.run(
+            bars_by_symbol={"UNKNOWN999.HK": unk_bars},
+            strategy=BuyAndHoldStrategy(),
+            initial_cash_by_currency={Currency.HKD: Decimal("100000.00")},
+            base_currency=Currency.HKD,
+        )
 
 
 def test_scheduler_pause_resume_sqlite_persistence_and_api(tmp_path: Path) -> None:
@@ -117,7 +179,7 @@ def test_opt_in_rbac_csrf_and_security_posture(
     monkeypatch.setenv("AQTS_CSRF_PROTECT", "1")
     monkeypatch.setenv(
         "AQTS_ISOLATED_ENVS_DIR",
-        "/root/.gemini/antigravity/scratch/AQTS-RESEARCH/isolated_envs",
+        os.environ.get("AQTS_ISOLATED_ENVS_DIR", "/opt/aqts/isolated_envs"),
     )
 
     app = create_app(state_dir=tmp_path / "sec_state", runtime_mode=RuntimeMode.OFFLINE_REPLAY)
@@ -201,3 +263,14 @@ def test_frontend_v2_ai_research_and_adapter_contract() -> None:
     assert "btn-adapter-compare" in page_ops_js
     assert "adapter-inventory-table" in page_ops_js
     assert 'data-no-paginate="1"' in page_ops_js
+
+
+def test_default_isolated_envs_root_has_no_scratch_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from aqts_research.adapter_gateway import default_isolated_envs_root
+
+    monkeypatch.delenv("AQTS_ISOLATED_ENVS_DIR", raising=False)
+    root = default_isolated_envs_root()
+    assert str(root) == "/opt/aqts/isolated_envs"
+    assert ".gemini" not in str(root)
