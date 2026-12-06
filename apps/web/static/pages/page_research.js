@@ -333,7 +333,10 @@ window.AQTSPages = window.AQTSPages || {};
           (function () {
             const imp = res.impact_cost_summary || {};
             const bpsTxt = imp.available ? (A.esc(String(imp.estimated_impact_bps)) + " bps") : "—";
-            return '<div class="metric-card"><div class="metric-label"><span>估算市场冲击成本</span></div><div class="metric-value sm">' + bpsTxt + '</div><div class="metric-meta">' + A.esc(imp.reason || "—") + "</div></div>";
+            const reasonTxt = imp.reason
+              ? (imp.available ? A.esc(imp.reason) : ("原因：" + A.esc(imp.reason)))
+              : "原因：成交量数据缺失或存在 0 成交量交易日，无法计算 ADV 市场冲击成本（不填默认值）";
+            return '<div class="metric-card"><div class="metric-label"><span>估算市场冲击成本</span></div><div class="metric-value sm" title="' + reasonTxt + '">' + bpsTxt + '</div><div class="metric-meta">' + reasonTxt + "</div></div>";
           })() +
           "</div>" +
           (res.regime_breakdown ? (function () {

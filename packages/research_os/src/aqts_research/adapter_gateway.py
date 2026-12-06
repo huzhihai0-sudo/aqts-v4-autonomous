@@ -952,31 +952,31 @@ class TradingAgentsSubprocessAdapter(BaseSubprocessAdapter):
 POLICY_BLOCKED_PROJECTS: dict[str, dict[str, str]] = {
     "ai-trader": {
         "status": "LICENSE_REVIEW_REQUIRED",
-        "reason": "Upstream repo has NO LICENSE file; source archived read-only & quarantined.",
+        "reason": "LICENSE deleted in upstream commit 676233a (HEAD d03ff6c has no LICENSE); source quarantined read-only in /opt/aqts-research/opensource/ai-trader.",
     },
     "freqtrade": {
         "status": "RESEARCH_ONLY",
-        "reason": "Crypto/CCXT-native GPL-3.0 bot; excluded from US/HK equity trading path.",
+        "reason": "Isolated install & PoC passed; crypto/CCXT-native GPL-3.0 bot excluded from US/HK equity trading path.",
     },
     "jesse": {
         "status": "RESEARCH_ONLY",
-        "reason": "Crypto-native framework; excluded from US/HK equity core path.",
+        "reason": "Isolated install & PoC passed; crypto-native framework excluded from US/HK equity core path.",
     },
     "hummingbot": {
         "status": "RESEARCH_ONLY",
-        "reason": "Crypto DEX/CEX market-maker; full build timed out under host budget.",
+        "reason": "Repaired: 60 Cython extensions built & OrderBook PoC passed in /opt/aqts-research/isolated_envs/hummingbot; crypto market-maker excluded from US/HK core path.",
     },
     "alphalens": {
-        "status": "NOT_DEPLOYABLE",
-        "reason": "Archived 2020 repo; versioneer/empyrical incompatible with Python 3.12.",
+        "status": "RESEARCH_ONLY",
+        "reason": "Repaired: Python 3.9.25 + scipy==1.9.3 wheel installed & IC PoC passed in /opt/aqts-research/isolated_envs/alphalens; archived upstream, replaced by AQTS native factor module.",
     },
     "Qbot": {
-        "status": "NOT_DEPLOYABLE",
-        "reason": "Unmaintained desktop/A-share bundle; pyfolio versioneer fails Python 3.12.",
+        "status": "RESEARCH_ONLY",
+        "reason": "Repaired: Python 3.9.25 + pyfolio-reloaded installed & SmaCross PoC passed in /opt/aqts-research/isolated_envs/Qbot; desktop GUI/A-share bundle excluded from production.",
     },
     "Lean": {
         "status": "BLOCKED",
-        "reason": "Requires .NET 10 SDK (dotnet missing on host, 0 Swap RAM constraints).",
+        "reason": "23 .csproj projects require .NET 10.0 SDK (dotnet missing on host; 0B Swap / ~1.0Gi available RAM boundary).",
     },
 }
 

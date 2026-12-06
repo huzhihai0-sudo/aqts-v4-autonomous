@@ -1,0 +1,152 @@
+{
+  "generated_at_utc": "2026-12-06T04:35:00+00:00",
+  "acceptance_commit_sha": "9d5a30357d01badbcb59217b513fd17064160eeb",
+  "open_defects": [
+    {
+      "id": "BUG-001",
+      "severity": "P2",
+      "status": "OPEN",
+      "component": "packages/research_os/src/aqts_research/adapter_gateway.py",
+      "location": "_NAUTILUS_WORKER (lines 576-637)",
+      "title": "NautilusSubprocessAdapter registers no Strategy inside BacktestEngine",
+      "detail": "Adapter ingests bars into Nautilus BacktestEngine but adds no Strategy object, returning trades_count=0 and final_nav == initial_cash on compare-backtest?referee=nautilus_trader. Standalone Nautilus 1.231.0 with an explicit BuyOnce Strategy fills 976 shares as verified in Phase 4.",
+      "evidence": "OPEN_SOURCE_FINAL_INTEGRATION_REPORT.md"
+    },
+    {
+      "id": "BUG-002",
+      "severity": "P1",
+      "status": "OPEN",
+      "component": "/var/lib/aqts/parquet_lake/manifests/lake_manifest.json",
+      "location": "GET /api/data/lake/symbols",
+      "title": "Live Parquet Lake manifest checksums stale (integrity_ok=false, 286 CORRUPTED_HASH)",
+      "detail": "Live GET /api/data/lake/symbols (and pre-Phase2 backup state) reports integrity_ok=false with 286 CORRUPTED_HASH mismatches because 2026-12-05 Longbridge backfill updated 2025/2026 Parquet files (lb-v3-fwdadj) without regenerating lake_manifest.json (still dated 2026-12-04). Underlying 1,036 Parquet files and 247,271 D1 rows pass PyArrow & DuckDB scans cleanly.",
+      "evidence": "MARKET_DATA_INTEGRITY_REPORT.md"
+    },
+    {
+      "id": "BUG-003",
+      "severity": "P2",
+      "status": "OPEN",
+      "component": "packages/data_engine/src/aqts_data/hk_board_lots.py",
+      "location": "resolve_hk_board_lot (lines 110-116) & event_engine.py:405",
+      "title": "Unknown HK symbol board-lot size defaults to 100 (FALLBACK_DEFAULT_100) instead of failing closed",
+      "detail": "GET /api/market-data/board-lots?symbol=UNKNOWN999.HK&market=HK returns lot_size=100 instead of failing closed when an HK symbol is absent from the authoritative board-lot table.",
+      "evidence": "MARKET_DATA_INTEGRITY_REPORT.md"
+    },
+    {
+      "id": "BUG-004",
+      "severity": "P2",
+      "status": "OPEN",
+      "component": "apps/api/src/aqts_api/app.py",
+      "location": "GET /api/market-data/bars (lines 1659-1746)",
+      "title": "/api/market-data/bars hardcodes RAW_UNADJUSTED adjustment_basis and defaults market=US",
+      "detail": "Returns adjustment_basis='RAW_UNADJUSTED' even on lb-v3-fwdadj adjusted bars; also defaults market='US', causing .HK queries without explicit ?market=HK to evaluate finality against US 20:00Z close.",
+      "evidence": "MARKET_DATA_INTEGRITY_REPORT.md"
+    },
+    {
+      "id": "BUG-005",
+      "severity": "P2",
+      "status": "OPEN",
+      "component": "adapter_gateway.py & /etc/aqts/*.py",
+      "location": "adapter_gateway.py:46 + 5 legacy helper scripts in /etc/aqts/",
+      "title": "Residual /root/.gemini/antigravity/scratch fallback path & legacy scratch references",
+      "detail": "25 residual /root/.gemini/antigravity/scratch references found in Phase 1 scan, including adapter_gateway.py:46 default isolated_envs fallback (overridden in systemd via AQTS_ISOLATED_ENVS_DIR=/opt/aqts/isolated_envs), unused /etc/aqts/*.py helper scripts, and default paths in infra scripts.",
+      "evidence": "FINAL_PRODUCTION_BASELINE.md"
+    },
+    {
+      "id": "BUG-006",
+      "severity": "P3",
+      "status": "OPEN",
+      "component": "PROJECT_STATUS.md, CURRENT_BASELINE.md & adapter metadata",
+      "location": "repo docs & /opt/aqts/repo (no .git dir)",
+      "title": "Stale baseline docs (citing 6b86c62/3241fd6) & adapter code_commit_sha='UNKNOWN' in prod",
+      "detail": "Repository status docs were not updated to 9d5a303/4a79bd3; /opt/aqts/repo deployed from git archive lacks .git so adapter trace reports code_commit_sha='UNKNOWN'. Also /api/data/lake/symbols hashes all 1,036 Parquet files synchronously per request (~2.56s).",
+      "evidence": "FINAL_PRODUCTION_BASELINE.md"
+    },
+    {
+      "id": "BUG-007",
+      "severity": "P3",
+      "status": "OPEN",
+      "component": "aqts-web runtime configuration (127.0.0.1:8010)",
+      "location": "/api/security/posture & PUT /api/v4/safety/policy",
+      "title": "Loopback FastAPI API runs with rbac_enabled=false & csrf_protect_enabled=false",
+      "detail": "Public HTTPS traffic requires OpenResty Basic Auth + X-AQTS-Proxy-Secret and alert mutation requires operator password + proxy secret, but local processes hitting 127.0.0.1:8010 directly have rbac_enabled=false and can invoke operator endpoints like PUT /api/v4/safety/policy (paper_mode_locked still blocks trading_mode='live' with 403).",
+      "evidence": "SECURITY_AND_PERMISSIONS_REPORT.md"
+    },
+    {
+      "id": "BUG-008",
+      "severity": "P2",
+      "status": "OPEN",
+      "component": "packages/research_os/src/aqts_research/strategy_health.py",
+      "location": "EnsembleStrategy.__init__ (line 196)",
+      "title": "Undefined name BarInterval causes latent NameError if EnsembleStrategy is instantiated",
+      "detail": "Caught independently by both mypy --strict (name-defined) and ruff (F821): line 196 sets intervals=(BarInterval.D1,) without importing BarInterval.",
+      "evidence": "logs/p8_mypy.log"
+    },
+    {
+      "id": "BUG-009",
+      "severity": "P3",
+      "status": "OPEN",
+      "component": "Repository lint & strict typing (ruff / mypy)",
+      "location": "remediation_014 (90 source files)",
+      "title": "mypy --strict exits 1 (14 errors in 8 files) and ruff check exits 1 (496 findings)",
+      "detail": "Besides BUG-008, mypy flags AuditSinkProtocol signature conflict (app.py:965, routes_safety.py:332, safety_foundation.py:1876), Side|str.value in mode_manager.py:557, Decimal|None minus in indicators.py:205, reconciler.py:99-100, cross_validation.py:106-108; ruff flags 444 E501 and 52 other lint items.",
+      "evidence": "FINAL_REGRESSION_RESULTS.json"
+    }
+  ],
+  "historical_issues_audit": [
+    {
+      "id": "B01/H1",
+      "title": "Intraday provisional bar finality marking",
+      "status": "CLOSED_VERIFIED_WITH_BUG004_CAVEAT",
+      "note": "bar_finality.py & UI banner work for US/HK when explicit market param passed; BUG-004 remains when market param omitted on .HK symbols."
+    },
+    {
+      "id": "B02/H2",
+      "title": "Symbol state preservation across browser reload (#/market?symbol=...)",
+      "status": "CLOSED_VERIFIED",
+      "note": "Hash routing and reload state persistence verified via Chromium Playwright."
+    },
+    {
+      "id": "B03/H3",
+      "title": "Explicit return basis labeling (prev-close vs C/O)",
+      "status": "CLOSED_VERIFIED",
+      "note": "Verified in API & UI."
+    },
+    {
+      "id": "B04/H4",
+      "title": "Mobile 390x844 horizontal overflow fix",
+      "status": "CLOSED_VERIFIED",
+      "note": "Chromium responsive test confirmed overflow_x=false on 1440x900, 768x1024, and 390x844."
+    },
+    {
+      "id": "A1-A4",
+      "title": "Encrypted AI/News config, RSS/JSON ingestion scheduler, prompt-injection sanitization & PIT synthesis",
+      "status": "CLOSED_VERIFIED",
+      "note": "Verified in Phase 6 on isolated server + mock feeds (external paid LLM call remains BLOCKED)."
+    },
+    {
+      "id": "Q1-Q4",
+      "title": "Quantitative backtest accounting, PIT FX, fee/lot accuracy",
+      "status": "CLOSED_VERIFIED",
+      "note": "Verified via verify_poc_fixture.py, run_multi_scenario_cross_validation, and NVDA.US+700.HK formula parity."
+    },
+    {
+      "id": "RSK-001..RSK-005",
+      "title": "ai-trader quarantine, GPL/LGPL subprocess isolation, memory serialization, paper/live hard locks, backup restore",
+      "status": "CLOSED_VERIFIED",
+      "note": "All 5 mitigations verified functioning during Phase 2, 6, 7."
+    },
+    {
+      "id": "RSK-006",
+      "title": "Optional RBAC/CSRF disabled on 127.0.0.1:8010",
+      "status": "OPEN_LOW",
+      "note": "Tracked as BUG-007 above."
+    },
+    {
+      "id": "OI-007",
+      "title": "Independent Codex final audit sign-off",
+      "status": "PENDING_HANDOFF",
+      "note": "Handed off in CODEX_FINAL_AUDIT_HANDOFF.md."
+    }
+  ]
+}

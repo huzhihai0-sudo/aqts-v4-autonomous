@@ -47,6 +47,10 @@ from aqts_backtest.regime_and_impact import (
 )
 from aqts_broker.paper_autotrader import PaperAutoTrader
 from aqts_broker.paper_sidecar_transport import HttpLongbridgePaperTransport
+from aqts_core.alert_config_store import (
+    EncryptedAlertConfigStore,
+    enforce_required_security_env_at_startup,
+)
 from aqts_core.alerts import TelegramAlertDispatcher
 from aqts_core.data_models import BarInterval, DataOriginTag, NormalizedBar
 from aqts_core.local_store import LocalStateStore
@@ -89,6 +93,7 @@ from aqts_strategy.registry import StrategyPlugin
 from aqts_trading.execution_sync import BrokerExecutionRecord, ExecutionSyncService
 from aqts_trading.local_oms import LocalSimulationAccount
 from aqts_trading.matching_engine import OrderType
+from aqts_trading.pre_rollback_guard import write_phase2_schema_ready_marker
 from aqts_trading.reconciler import BrokerReconciler, ReconciliationConfig
 from aqts_trading.runtime_wiring import RuntimeSafetySupervisor
 
@@ -786,6 +791,7 @@ def create_app(
 ) -> FastAPI:
     # Task 1 hard guard: refuse to boot unless TRADING_MODE is explicitly 'paper'
     enforce_paper_trading_mode_at_startup()
+    enforce_required_security_env_at_startup()
     env_state = os.environ.get("AQTS_STATE_DIR", "").strip()
     resolved_state = assert_safe_local_db_path(
         state_dir or (Path(env_state) if env_state else DEFAULT_STATE_DIR)
@@ -954,7 +960,12 @@ def create_app(
         list_open_orders=_list_paper_open_orders,
         cancel_order=paper_transport.cancel_order,
     )
-    telegram_dispatcher = TelegramAlertDispatcher(audit_store=safety_gatekeeper.store)
+    alert_config_store = EncryptedAlertConfigStore(
+        state_dir=resolved_state,
+        audit_store=safety_gatekeeper.store,
+    )
+    safety_gatekeeper.set_alert_config_store(alert_config_store)
+    telegram_dispatcher = alert_config_store.build_dispatcher()
     safety_gatekeeper.set_alert_dispatcher(telegram_dispatcher)
 
     if legacy_paper_auto_enabled:
@@ -975,7 +986,7 @@ def create_app(
 
     def _supervisor_fetch_quote_heartbeat() -> float | None:
         hub = _quote_hub()
-        health = hub.health()
+        health = hub.get_health()
         if health.get("connected") or health.get("connection_state") == "CONNECTED":
             return datetime.now(UTC).timestamp()
         return None
@@ -1052,6 +1063,10 @@ def create_app(
         lot = oms.ledger.positions.get(sym.strip().upper())
         return int(lot.quantity) if lot is not None else 0
 
+    safety_gatekeeper.set_position_qty_provider(_supervisor_get_local_qty)
+    # Ensure paper_oms.db schema exists deterministically in all runtime modes (fail-closed pre-rollback check)
+    mode_manager.get_oms(RuntimeMode.BROKER_PAPER)
+
     execution_sync = ExecutionSyncService(
         db_path=mode_manager.paths_for(RuntimeMode.BROKER_PAPER).oms_db_path,
         gatekeeper=safety_gatekeeper,
@@ -1059,6 +1074,8 @@ def create_app(
         apply_fill_to_local_ledger=_supervisor_apply_fill,
         get_local_position_qty=_supervisor_get_local_qty,
     )
+    # Atomically mark Phase 2 schema readiness ONLY after ALL core & broker_paper tables succeed
+    write_phase2_schema_ready_marker(resolved_state)
 
     safety_supervisor = RuntimeSafetySupervisor(
         gatekeeper=safety_gatekeeper,
@@ -2952,7 +2969,13 @@ def create_app(
     app.include_router(create_custom_strategies_router(store))
     app.include_router(create_research_v2_router(state_dir=resolved_state, lake_dir=lake_dir))
     app.include_router(create_adapters_router(lake_dir=lake_dir))
-    app.include_router(create_safety_router(safety_gatekeeper, supervisor=safety_supervisor))
+    app.include_router(
+        create_safety_router(
+            safety_gatekeeper,
+            supervisor=safety_supervisor,
+            alert_config_store=alert_config_store,
+        )
+    )
     app.include_router(
         create_v4_router(state_dir=resolved_state, lake_dir=lake_dir, gatekeeper=safety_gatekeeper)
     )
@@ -2997,4 +3020,13 @@ def create_app(
     return app
 
 
-app = create_app()
+_LAZY_APP: FastAPI | None = None
+
+
+def __getattr__(name: str) -> Any:
+    global _LAZY_APP
+    if name == "app":
+        if _LAZY_APP is None:
+            _LAZY_APP = create_app()
+        return _LAZY_APP
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

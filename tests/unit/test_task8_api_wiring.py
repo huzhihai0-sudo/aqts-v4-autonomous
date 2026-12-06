@@ -101,3 +101,45 @@ def test_backtests_run_returns_dash_when_volume_missing_never_default(tmp_path: 
     assert imp["estimated_impact_bps"] == "—"
     assert imp["adv_20d_shares"] == "—"
     assert "成交量数据缺失" in imp["reason"]
+
+
+def test_task8_ui_renders_explicit_missing_volume_reason_and_real_lake_zero_vol_symbol(
+    tmp_path: Path,
+) -> None:
+    page_js = (
+        Path(__file__).resolve().parents[2]
+        / "apps"
+        / "web"
+        / "static"
+        / "pages"
+        / "page_research.js"
+    ).read_text(encoding="utf-8")
+    assert "原因：" in page_js
+    assert "imp.reason" in page_js
+    assert "http://" not in page_js and "https://" not in page_js
+
+    real_lake_root = Path("/var/lib/aqts/parquet_lake")
+    if not (real_lake_root / "normalized").exists():
+        return
+    real_bars = ParquetDataLake(real_lake_root).read_normalized("IN00297.US")
+    if not real_bars:
+        return
+
+    state_dir = tmp_path / "state_real"
+    ParquetDataLake(state_dir / "parquet_lake").write_normalized_incremental(real_bars)
+    app = create_app(state_dir=state_dir)
+    client = TestClient(app)
+    resp = client.post(
+        "/api/backtests/run",
+        json={
+            "strategy_id": "sma_crossover",
+            "symbols": ["IN00297.US"],
+            "start_date": "2024-11-01",
+            "end_date": "2025-01-15",
+        },
+    )
+    assert resp.status_code == 200
+    imp = resp.json()["impact_cost_summary"]
+    assert imp["available"] is False
+    assert imp["estimated_impact_bps"] == "—"
+    assert "成交量数据缺失" in imp["reason"]

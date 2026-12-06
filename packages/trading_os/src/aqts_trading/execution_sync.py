@@ -228,12 +228,21 @@ class ExecutionSyncService:
                     "error": err_msg,
                     "reconcile_paused": True,
                     "consecutive_failures": self._consecutive_failures,
+                    "stop_loss_impact": "STOP_LOSS_MAY_BE_REJECTED_MANUAL_ACTION_REQUIRED",
+                    "notice_zh": "成交回写失败，对账已暂停；期间止损提案因依赖本地账本持仓可能被拒，需人工处理",
                 },
             )
             self._gatekeeper._emit_alert(
                 event_type="EXECUTION_SYNC_FAILED",
-                summary="Broker execution sync failed; reconciliation paused to prevent false mismatch KillSwitch.",
-                metadata={"audit_id": audit_id, "reconcile_paused": True},
+                summary=(
+                    "成交回写失败，对账已暂停；期间止损提案因依赖本地账本持仓可能被拒，需人工处理 "
+                    "(Broker execution sync failed; reconciliation paused; stop-loss proposals may be rejected)."
+                ),
+                metadata={
+                    "audit_id": audit_id,
+                    "reconcile_paused": True,
+                    "stop_loss_impact": "STOP_LOSS_MAY_BE_REJECTED_MANUAL_ACTION_REQUIRED",
+                },
             )
 
         elapsed = cur_ep - self._first_failure_epoch
@@ -249,19 +258,23 @@ class ExecutionSyncService:
                     "threshold_sec": threshold,
                     "consecutive_failures": self._consecutive_failures,
                     "reconcile_paused_due_to_sync_failure": True,
+                    "stop_loss_impact": "STOP_LOSS_MAY_BE_REJECTED_MANUAL_ACTION_REQUIRED",
+                    "notice_zh": "成交回写持续失败已超时升级，对账已暂停；期间止损提案因依赖本地账本持仓可能被拒，需人工处理",
                     "error": err_msg,
                 },
             )
             self._gatekeeper._emit_alert(
                 event_type="EXECUTION_SYNC_TIMEOUT_ESCALATED",
                 summary=(
-                    f"CRITICAL: Execution sync has been failing for {int(elapsed)}s "
-                    f"(>= {threshold}s); reconciliation remains paused and manual intervention is required."
+                    f"CRITICAL: 成交回写持续失败 {int(elapsed)}s (>= {threshold}s)，对账已暂停；"
+                    "期间止损提案因依赖本地账本持仓可能被拒，需人工处理 "
+                    "(Execution sync timeout escalated; manual intervention required)."
                 ),
                 metadata={
                     "audit_id": esc_audit_id,
                     "elapsed_sec": int(elapsed),
                     "reconcile_paused": True,
+                    "stop_loss_impact": "STOP_LOSS_MAY_BE_REJECTED_MANUAL_ACTION_REQUIRED",
                 },
             )
         return ExecutionSyncReport(

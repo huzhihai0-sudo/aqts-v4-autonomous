@@ -111,6 +111,10 @@ class BrokerReconciler:
                 )
 
         matched = len(pos_diffs) == 0 and len(cash_diffs) == 0
+        if hasattr(self._gatekeeper, "set_reconcile_mismatched_symbols"):
+            self._gatekeeper.set_reconcile_mismatched_symbols(
+                {str(d["symbol"]).strip().upper() for d in pos_diffs}
+            )
         if matched:
             self._consecutive_mismatches = 0
         else:

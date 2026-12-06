@@ -14,6 +14,7 @@ Enforces:
 
 from __future__ import annotations
 
+import argparse
 import base64
 import hashlib
 import hmac
@@ -144,6 +145,9 @@ class SafetyPolicyConfig:
     execution_sync_freeze_escalation_seconds: int = 600
     max_locked_validation_uses: int = 10
     allow_reduce_only_stop_loss_during_kill_switch: bool = True
+    stop_loss_idempotency_tier_step_bps: int = 100
+    operator_auth_max_failures: int = 5
+    operator_auth_lockout_seconds: int = 900
     allowed_symbols: tuple[str, ...] = ()
 
     def validate(self) -> None:
@@ -185,6 +189,12 @@ class SafetyPolicyConfig:
             raise ValueError("execution_sync_freeze_escalation_seconds must be >= 1.")
         if self.max_locked_validation_uses < 1:
             raise ValueError("max_locked_validation_uses must be >= 1.")
+        if self.stop_loss_idempotency_tier_step_bps < 10:
+            raise ValueError("stop_loss_idempotency_tier_step_bps must be >= 10.")
+        if self.operator_auth_max_failures < 1:
+            raise ValueError("operator_auth_max_failures must be >= 1.")
+        if self.operator_auth_lockout_seconds < 1:
+            raise ValueError("operator_auth_lockout_seconds must be >= 1.")
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -210,6 +220,9 @@ class SafetyPolicyConfig:
             "execution_sync_freeze_escalation_seconds": self.execution_sync_freeze_escalation_seconds,
             "max_locked_validation_uses": self.max_locked_validation_uses,
             "allow_reduce_only_stop_loss_during_kill_switch": self.allow_reduce_only_stop_loss_during_kill_switch,
+            "stop_loss_idempotency_tier_step_bps": self.stop_loss_idempotency_tier_step_bps,
+            "operator_auth_max_failures": self.operator_auth_max_failures,
+            "operator_auth_lockout_seconds": self.operator_auth_lockout_seconds,
             "allowed_symbols": list(self.allowed_symbols),
         }
 
@@ -246,6 +259,11 @@ class SafetyPolicyConfig:
             allow_reduce_only_stop_loss_during_kill_switch=bool(
                 data.get("allow_reduce_only_stop_loss_during_kill_switch", True)
             ),
+            stop_loss_idempotency_tier_step_bps=int(
+                data.get("stop_loss_idempotency_tier_step_bps", 100)
+            ),
+            operator_auth_max_failures=int(data.get("operator_auth_max_failures", 5)),
+            operator_auth_lockout_seconds=int(data.get("operator_auth_lockout_seconds", 900)),
             allowed_symbols=tuple(
                 str(s).strip().upper() for s in (data.get("allowed_symbols") or []) if str(s).strip()
             ),
@@ -270,7 +288,24 @@ class OrderProposal:
     client_order_id: str | None = None
     reference_price: Decimal | None = None
     quote_timestamp_utc: datetime | None = None
-    is_stop_loss_reduce_only: bool = False
+
+
+_STOP_LOSS_SENTINEL = object()
+
+
+class _TrustedStopLossCapability:
+    """Private server-only capability token; external callers cannot construct or pass this."""
+
+    __slots__ = ("_token", "verified_held_qty", "stop_price")
+
+    def __init__(self, token: object, *, verified_held_qty: int, stop_price: Decimal) -> None:
+        if token is not _STOP_LOSS_SENTINEL:
+            raise PermissionError(
+                "FORGED_STOP_LOSS_CAPABILITY: external callers cannot construct _TrustedStopLossCapability."
+            )
+        self._token = token
+        self.verified_held_qty = int(verified_held_qty)
+        self.stop_price = stop_price
 
 
 @dataclass(frozen=True)
@@ -493,6 +528,13 @@ class ImmutableAuditStore:
                     reason TEXT NOT NULL,
                     created_at_utc TEXT NOT NULL
                 );
+
+                CREATE TABLE IF NOT EXISTS operator_auth_state (
+                    id INTEGER PRIMARY KEY CHECK (id = 1),
+                    consecutive_failures INTEGER NOT NULL DEFAULT 0,
+                    locked_until_epoch REAL NOT NULL DEFAULT 0.0,
+                    updated_at_utc TEXT NOT NULL
+                );
                 """
             )
             conn.commit()
@@ -605,6 +647,7 @@ class SafetyGatekeeper:
         cancel_order: Callable[[str], Any] | None = None,
         emergency_flatten_enabled: bool = False,
         alert_dispatcher: Any | None = None,
+        position_qty_provider: Callable[[str], int] | None = None,
     ) -> None:
         self.store = ImmutableAuditStore(db_path)
         self._lock = threading.RLock()
@@ -617,9 +660,12 @@ class SafetyGatekeeper:
         self._cancel_order = cancel_order
         self._emergency_flatten_enabled = emergency_flatten_enabled
         self._alert_dispatcher = alert_dispatcher
+        self._position_qty_provider = position_qty_provider
+        self._alert_config_store: Any | None = None
         self._server_day_start_nav: dict[str, Decimal] = {}
         self._server_latest_nav: dict[str, Decimal] = {}
         self._last_quote_heartbeat_epoch: float | None = None
+        self._reconcile_mismatched_symbols: set[str] = set()
         self._policy = initial_policy or SafetyPolicyConfig()
         self._policy.validate()
         self._kill_switch_active = False
@@ -676,6 +722,11 @@ class SafetyGatekeeper:
     def get_status(self) -> dict[str, Any]:
         chain_ok, total_events = self.store.verify_chain()
         today = datetime.now(UTC).date().isoformat()
+        alert_health = (
+            self._alert_config_store.get_public_config()
+            if self._alert_config_store is not None
+            else None
+        )
         return {
             "env_trading_mode": self._env_trading_mode,
             "paper_mode_locked": self._env_trading_mode.strip().lower() == TRADING_MODE_REQUIRED,
@@ -684,15 +735,197 @@ class SafetyGatekeeper:
             "kill_switch_reason": self._kill_switch_reason,
             "daily_halted": self._daily_halt_date == today,
             "daily_halt_reason": self._daily_halt_reason if self._daily_halt_date == today else "",
+            "reconcile_mismatched_symbols": sorted(self._reconcile_mismatched_symbols),
+            "alert_health": alert_health,
             "policy": self._policy.to_dict(),
             "audit_chain_valid": chain_ok,
             "audit_events_count": total_events,
             "recent_alerts": self.store.list_events(limit=10, severity="ALERT"),
         }
 
+    def set_alert_config_store(self, config_store: Any | None) -> None:
+        with self._lock:
+            self._alert_config_store = config_store
+
+    def verify_and_record_operator_auth(
+        self,
+        password: str,
+        *,
+        expected_scrypt_hash: str | None = None,
+        now_epoch: float | None = None,
+    ) -> None:
+        """Scheme C: verify salted scrypt operator password with constant-time compare & lockout."""
+        from aqts_core.alert_config_store import verify_operator_password
+
+        cur_ep = float(now_epoch if now_epoch is not None else time.time())
+        now_iso = datetime.now(UTC).isoformat()
+        exp_hash = (
+            expected_scrypt_hash
+            if expected_scrypt_hash is not None
+            else os.environ.get("AQTS_OPERATOR_PASSWORD_HASH", "")
+        ).strip()
+        max_fails = max(1, int(self._policy.operator_auth_max_failures))
+        lock_secs = max(1, int(self._policy.operator_auth_lockout_seconds))
+
+        locked_reject = False
+        remaining_sec = 0
+        auth_ok = False
+        new_fails = 0
+        lockout_triggered = False
+
+        with self._lock:
+            with closing(self.store._connect()) as conn:
+                row = conn.execute(
+                    "SELECT consecutive_failures, locked_until_epoch FROM operator_auth_state WHERE id = 1"
+                ).fetchone()
+                if row is None:
+                    cur_fails = 0
+                    locked_until = 0.0
+                    conn.execute(
+                        "INSERT INTO operator_auth_state (id, consecutive_failures, locked_until_epoch, updated_at_utc) VALUES (1, 0, 0.0, ?)",
+                        (now_iso,),
+                    )
+                else:
+                    cur_fails = int(row["consecutive_failures"])
+                    locked_until = float(row["locked_until_epoch"])
+
+                if cur_ep < locked_until:
+                    locked_reject = True
+                    remaining_sec = max(1, int(locked_until - cur_ep))
+                    conn.commit()
+                else:
+                    if not exp_hash:
+                        conn.commit()
+                    elif verify_operator_password(password, exp_hash):
+                        auth_ok = True
+                        conn.execute(
+                            "UPDATE operator_auth_state SET consecutive_failures = 0, locked_until_epoch = 0.0, updated_at_utc = ? WHERE id = 1",
+                            (now_iso,),
+                        )
+                        conn.commit()
+                    else:
+                        new_fails = cur_fails + 1
+                        if new_fails >= max_fails:
+                            lockout_triggered = True
+                            new_locked_until = cur_ep + float(lock_secs)
+                        else:
+                            new_locked_until = 0.0
+                        conn.execute(
+                            "UPDATE operator_auth_state SET consecutive_failures = ?, locked_until_epoch = ?, updated_at_utc = ? WHERE id = 1",
+                            (new_fails, new_locked_until, now_iso),
+                        )
+                        conn.commit()
+
+        if locked_reject:
+            self.store.append_event(
+                event_type="OPERATOR_AUTH_LOCKED_REJECT",
+                actor="operator_auth",
+                severity="ALERT",
+                payload={"remaining_seconds": remaining_sec},
+            )
+            raise PermissionError(
+                f"OPERATOR_AUTH_LOCKED: 管理口令已锁定，请在 {remaining_sec} 秒后重试。"
+            )
+        if not exp_hash:
+            raise PermissionError(
+                "OPERATOR_PASSWORD_NOT_CONFIGURED: 服务端未配置 AQTS_OPERATOR_PASSWORD_HASH。"
+            )
+        if not auth_ok:
+            if lockout_triggered:
+                audit_id = self.store.append_event(
+                    event_type="OPERATOR_AUTH_LOCKOUT_TRIGGERED",
+                    actor="operator_auth",
+                    severity="ALERT",
+                    payload={
+                        "consecutive_failures": new_fails,
+                        "lockout_seconds": lock_secs,
+                    },
+                )
+                self._emit_alert(
+                    event_type="OPERATOR_AUTH_LOCKOUT_TRIGGERED",
+                    summary=f"管理口令连续 {new_fails} 次验证失败，修改操作已锁定 {lock_secs} 秒！",
+                    metadata={"consecutive_failures": new_fails, "lockout_seconds": lock_secs, "audit_id": audit_id},
+                )
+                raise PermissionError(
+                    f"OPERATOR_AUTH_LOCKED: 管理口令连续 {new_fails} 次失败，已锁定 {lock_secs} 秒。"
+                )
+            self.store.append_event(
+                event_type="OPERATOR_AUTH_FAILED",
+                actor="operator_auth",
+                severity="ALERT",
+                payload={"consecutive_failures": new_fails, "max_failures": max_fails},
+            )
+            raise PermissionError(
+                f"INVALID_OPERATOR_PASSWORD: 管理操作口令错误 ({new_fails}/{max_fails})。"
+            )
+
+    def clear_operator_auth_lockout(
+        self, *, reason: str, actor: str = "cli_operator"
+    ) -> str:
+        """Emergency server-side reset of Scheme C operator password lockout; MUST record hash-chained ALERT audit."""
+        if actor.startswith("ai"):
+            raise ProtectedModuleViolationError("AI cannot clear operator auth lockout.")
+        clean_reason = reason.strip()
+        if not clean_reason:
+            raise ValueError("Unlock reason must be non-empty for audit trail.")
+
+        now_iso = datetime.now(UTC).isoformat()
+        with self._lock, closing(self.store._connect()) as conn:
+            row = conn.execute(
+                "SELECT consecutive_failures, locked_until_epoch FROM operator_auth_state WHERE id = 1"
+            ).fetchone()
+            prev_fails = int(row["consecutive_failures"]) if row is not None else 0
+            prev_locked = float(row["locked_until_epoch"]) if row is not None else 0.0
+            if row is None:
+                conn.execute(
+                    "INSERT INTO operator_auth_state (id, consecutive_failures, locked_until_epoch, updated_at_utc) VALUES (1, 0, 0.0, ?)",
+                    (now_iso,),
+                )
+            else:
+                conn.execute(
+                    "UPDATE operator_auth_state SET consecutive_failures = 0, locked_until_epoch = 0.0, updated_at_utc = ? WHERE id = 1",
+                    (now_iso,),
+                )
+            conn.commit()
+
+        audit_id = self.store.append_event(
+            event_type="OPERATOR_AUTH_LOCKOUT_RESET_MANUAL",
+            actor=actor,
+            severity="ALERT",
+            payload={
+                "reason": clean_reason,
+                "previous_failures": prev_fails,
+                "previous_locked_until_epoch": prev_locked,
+            },
+        )
+        self._emit_alert(
+            event_type="OPERATOR_AUTH_LOCKOUT_RESET_MANUAL",
+            summary=f"管理口令锁定已被服务端人工紧急解除 (actor={actor}, reason={clean_reason})",
+            metadata={
+                "actor": actor,
+                "previous_failures": prev_fails,
+                "audit_id": audit_id,
+            },
+        )
+        return audit_id
+
+    def set_reconcile_mismatched_symbols(self, symbols: set[str] | list[str] | tuple[str, ...]) -> None:
+        with self._lock:
+            self._reconcile_mismatched_symbols = {
+                str(s).strip().upper() for s in symbols if str(s).strip()
+            }
+
+    def get_reconcile_mismatched_symbols(self) -> tuple[str, ...]:
+        with self._lock:
+            return tuple(sorted(self._reconcile_mismatched_symbols))
+
     def set_alert_dispatcher(self, dispatcher: Any | None) -> None:
         with self._lock:
             self._alert_dispatcher = dispatcher
+
+    def set_position_qty_provider(self, provider: Callable[[str], int] | None) -> None:
+        with self._lock:
+            self._position_qty_provider = provider
 
     def _emit_alert(
         self,
@@ -1101,19 +1334,37 @@ class SafetyGatekeeper:
         entry_price: Decimal,
         current_price: Decimal,
         stop_loss_pct: Decimal,
-        held_qty: int,
         lot_size: int,
         strategy_id: str,
         snapshot: AccountRiskSnapshot,
         account: PaperAccountIdentity,
+        requested_reduce_qty: int | None = None,
         is_halted: bool = False,
         actor: str = "runtime_supervisor",
         now_epoch: float | None = None,
     ) -> dict[str, Any]:
-        """Generate a reduce-only stop-loss proposal and route it strictly through SafetyGatekeeper (never direct order)."""
+        """Generate a reduce-only stop-loss proposal from server ledger qty and route strictly through SafetyGatekeeper."""
         from aqts_risk.position_sizing import evaluate_stop_loss_trigger
 
+        if self._position_qty_provider is None:
+            raise PermissionError(
+                "SafetyGatekeeper requires server-side position_qty_provider from local_oms.db for stop-loss evaluation."
+            )
+
         sym = symbol.strip().upper()
+        server_held_qty = max(0, int(self._position_qty_provider(sym)))
+        if server_held_qty <= 0:
+            return {"triggered": False, "status": "NO_SERVER_POSITION_HELD"}
+
+        if requested_reduce_qty is not None:
+            if requested_reduce_qty <= 0 or requested_reduce_qty > server_held_qty:
+                raise ValueError(
+                    f"requested_reduce_qty={requested_reduce_qty} must be in (0, server_held_qty={server_held_qty}]"
+                )
+            sell_qty = int(requested_reduce_qty)
+        else:
+            sell_qty = server_held_qty
+
         stop_px = (entry_price * (Decimal("1") - stop_loss_pct)).quantize(
             Decimal("0.0001"), rounding=ROUND_HALF_UP
         )
@@ -1135,6 +1386,23 @@ class SafetyGatekeeper:
                 "evaluation": None,
             }
 
+        # Refuse automatic stop-loss if local_oms.db disagrees with broker actual position (Task 7.1)
+        with self._lock:
+            has_pos_mismatch = sym in self._reconcile_mismatched_symbols
+        if has_pos_mismatch:
+            audit_id = self.mark_stop_loss_failed_pending_manual(
+                sym,
+                "LEDGER_BROKER_POSITION_MISMATCH: local_oms.db position disagrees with broker; stop-loss requires manual handling",
+                actor=actor,
+            )
+            return {
+                "triggered": True,
+                "status": "STOP_LOSS_PENDING_MANUAL",
+                "mismatch_blocked": True,
+                "audit_id": audit_id,
+                "evaluation": None,
+            }
+
         if not sl_eval.executable or sl_eval.expected_exit_price is None:
             audit_id = self.mark_stop_loss_failed_pending_manual(
                 sym, f"{sl_eval.status}: {sl_eval.limitation_note}", actor=actor
@@ -1146,21 +1414,34 @@ class SafetyGatekeeper:
                 "evaluation": None,
             }
 
-        coid = f"SL:{strategy_id}:{sym}:{snapshot.as_of_date.isoformat()}"
+        # Fixed-tier quantized stop-loss idempotency key (default 100 bps = 1% granularity)
+        # so real-time price micro-jitter does NOT create new keys to bypass idempotency,
+        # while distinct same-day partial/multi-tier stop-loss events remain permitted.
+        step_bps = max(10, int(self._policy.stop_loss_idempotency_tier_step_bps))
+        raw_bps = (stop_loss_pct * Decimal("10000")).to_integral_value(rounding=ROUND_HALF_UP)
+        tier_bps = int(((int(raw_bps) + step_bps // 2) // step_bps) * step_bps)
+        coid = (
+            f"SL:{strategy_id}:{sym}:{snapshot.as_of_date.isoformat()}:"
+            f"held={server_held_qty}:qty={sell_qty}:tier={tier_bps}bps"
+        )
         prop = OrderProposal(
             symbol=sym,
             market=market,
             action=ProposalAction.SELL,
-            quantity=held_qty,
+            quantity=sell_qty,
             order_price=sl_eval.expected_exit_price,
             lot_size=lot_size,
             strategy_id=strategy_id,
             reason=f"STOP_LOSS_PROPOSAL:{sl_eval.status}(stop={sl_eval.stop_price})",
             actor=actor,
             client_order_id=coid,
-            is_stop_loss_reduce_only=True,
         )
-        res = self.evaluate_proposal(prop, snapshot, account, now_epoch=now_epoch)
+        sl_cap = _TrustedStopLossCapability(
+            _STOP_LOSS_SENTINEL, verified_held_qty=server_held_qty, stop_price=sl_eval.stop_price
+        )
+        res = self.evaluate_proposal(
+            prop, snapshot, account, now_epoch=now_epoch, _trusted_sl_cap=sl_cap
+        )
         self.store.append_event(
             event_type="STOP_LOSS_PROPOSAL_RECORDED",
             actor=actor,
@@ -1169,6 +1450,7 @@ class SafetyGatekeeper:
                 "symbol": sym,
                 "decision": res.decision.value,
                 "approved_quantity": res.approved_quantity,
+                "server_held_qty": server_held_qty,
                 "dry_run": res.dry_run,
                 "dispatched_to_broker": False,
                 "stop_price": str(sl_eval.stop_price),
@@ -1192,6 +1474,7 @@ class SafetyGatekeeper:
         account: PaperAccountIdentity,
         *,
         now_epoch: float | None = None,
+        _trusted_sl_cap: _TrustedStopLossCapability | None = None,
     ) -> SafetyEvaluationResult:
         with self._lock:
             now_dt = datetime.now(UTC)
@@ -1285,12 +1568,33 @@ class SafetyGatekeeper:
                     GateDecision.FREEZE, 0, alert=True, event_type="NON_PAPER_ACCOUNT_BLOCKED"
                 )
 
-            # Identify strictly reduce-only stop-loss sell proposals
+            # Validate private stop-loss capability token (cannot be forged by external callers)
+            if _trusted_sl_cap is not None and (
+                not isinstance(_trusted_sl_cap, _TrustedStopLossCapability)
+                or getattr(_trusted_sl_cap, "_token", None) is not _STOP_LOSS_SENTINEL
+            ):
+                reasons.append("FORGED_STOP_LOSS_CAPABILITY")
+                return _finish(
+                    GateDecision.REJECT, 0, alert=True, event_type="FORGED_STOP_LOSS_BLOCKED"
+                )
+
+            # Server-authoritative held quantity from independent ledger (local_oms.db); never trust caller snapshot
+            effective_symbol_qty = (
+                max(0, int(self._position_qty_provider(sym)))
+                if self._position_qty_provider is not None
+                else 0
+            )
+            if snapshot.current_symbol_qty != 0 and snapshot.current_symbol_qty != effective_symbol_qty:
+                reasons.append(
+                    f"CALLER_POSITION_QTY_IGNORED:caller={snapshot.current_symbol_qty},ledger={effective_symbol_qty}"
+                )
+
+            # Identify strictly reduce-only stop-loss sell proposals (requires trusted capability + server ledger position)
             is_strict_reduce_only_sl = bool(
-                proposal.is_stop_loss_reduce_only
+                _trusted_sl_cap is not None
+                and self._position_qty_provider is not None
                 and proposal.action == ProposalAction.SELL
-                and proposal.quantity > 0
-                and proposal.quantity <= snapshot.current_symbol_qty
+                and 0 < proposal.quantity <= effective_symbol_qty
             )
 
             # Manual stop-loss hold check (STOP_LOSS_PENDING_MANUAL): block new BUY AND block auto-retry stop-loss
@@ -1302,7 +1606,7 @@ class SafetyGatekeeper:
                 if proposal.action == ProposalAction.BUY:
                     reasons.append(f"STOP_LOSS_PENDING_MANUAL_BUY_BLOCKED:{sym}")
                     return _finish(GateDecision.REJECT, 0, alert=True, event_type="STOP_LOSS_MANUAL_HOLD_BLOCKED")
-                if proposal.is_stop_loss_reduce_only:
+                if _trusted_sl_cap is not None:
                     reasons.append(f"STOP_LOSS_PENDING_MANUAL_NO_AUTO_RETRY:{sym}")
                     return _finish(GateDecision.REJECT, 0, alert=False, event_type="STOP_LOSS_AUTO_RETRY_BLOCKED")
 
@@ -1498,9 +1802,9 @@ class SafetyGatekeeper:
                     return _finish(GateDecision.REJECT, 0)
 
             elif proposal.action == ProposalAction.SELL:
-                if qty > snapshot.current_symbol_qty:
+                if qty > effective_symbol_qty:
                     reasons.append(
-                        f"INSUFFICIENT_LONG_POSITION:sell={qty},held={snapshot.current_symbol_qty}"
+                        f"INSUFFICIENT_LONG_POSITION:sell={qty},held={effective_symbol_qty}"
                     )
                     return _finish(GateDecision.REJECT, 0)
 
@@ -1535,3 +1839,58 @@ class SafetyGatekeeper:
                 qty,
                 consume_idempotency_and_rate=True,
             )
+
+
+def _cli_main(argv: list[str] | None = None) -> int:
+    """Audited emergency maintenance CLI for SafetyGatekeeper."""
+    parser = argparse.ArgumentParser(
+        description="AQTS SafetyGatekeeper emergency maintenance CLI"
+    )
+    parser.add_argument(
+        "--clear-operator-lockout",
+        action="store_true",
+        required=True,
+        help="Reset Scheme C operator password lockout and append ALERT audit log.",
+    )
+    parser.add_argument(
+        "--state-dir",
+        default="/var/lib/aqts",
+        help="AQTS runtime state directory containing safety_audit_v4.db.",
+    )
+    parser.add_argument(
+        "--reason",
+        required=True,
+        help="Mandatory audit reason for clearing lockout.",
+    )
+    parser.add_argument(
+        "--actor",
+        default="cli_operator",
+        help="Operator identifier recorded in immutable_audit_log.",
+    )
+    args = parser.parse_args(argv)
+
+    from aqts_core.alert_config_store import EncryptedAlertConfigStore
+
+    state_path = Path(args.state_dir)
+    gk = SafetyGatekeeper(state_path / "safety_audit_v4.db", env_trading_mode="paper")
+    store = EncryptedAlertConfigStore(state_dir=state_path, audit_store=gk.store)
+    gk.set_alert_dispatcher(store.build_dispatcher())
+    audit_id = gk.clear_operator_auth_lockout(reason=args.reason, actor=args.actor)
+    chain_ok, total = gk.store.verify_chain()
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "event_type": "OPERATOR_AUTH_LOCKOUT_RESET_MANUAL",
+                "audit_id": audit_id,
+                "chain_valid": chain_ok,
+                "total_events": total,
+            },
+            ensure_ascii=False,
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli_main())

@@ -1,0 +1,256 @@
+{
+  "generated_at_utc": "2026-12-06T04:35:00+00:00",
+  "acceptance_scope": "AQTS Final Production Verification (v4.1.1-phase2-hardened / 9d5a303)",
+  "summary_counts": {
+    "PASS": 24,
+    "FAIL": 3,
+    "BLOCKED": 4,
+    "NOT_RUN": 2
+  },
+  "features": [
+    {
+      "id": "FEAT-01",
+      "area": "1. Production Baseline & Services",
+      "feature": "systemd services (aqts-web, aqts-quote-sidecar active; paper-sidecar disabled), /opt/aqts/repo matches git archive 9d5a303, OpenAPI 121 paths / 135 ops",
+      "status": "PASS",
+      "evidence": "FINAL_PRODUCTION_BASELINE.md"
+    },
+    {
+      "id": "FEAT-02",
+      "area": "2. Open Source Integration",
+      "feature": "11/13 OSS isolated installs & PoC; 6/6 live V2 adapters healthy & executed in isolated API",
+      "status": "PASS",
+      "evidence": "OPEN_SOURCE_FINAL_INTEGRATION_REPORT.md"
+    },
+    {
+      "id": "FEAT-03",
+      "area": "2. Open Source - Nautilus Adapter",
+      "feature": "compare-backtest?referee=nautilus_trader actual strategy execution parity",
+      "status": "FAIL",
+      "defect_id": "BUG-001",
+      "reason": "_NAUTILUS_WORKER adds no Strategy object to BacktestEngine and always returns trades_count=0 / final_nav=initial_cash.",
+      "evidence": "OPEN_SOURCE_FINAL_INTEGRATION_REPORT.md"
+    },
+    {
+      "id": "FEAT-04",
+      "area": "2. Open Source - Lean & ai-trader",
+      "feature": "QuantConnect Lean compilation & HKUDS/ai-trader execution",
+      "status": "BLOCKED",
+      "reason": "Host lacks .NET 10 SDK & RAM budget for Lean; ai-trader has 0 LICENSE files (quarantined 403).",
+      "evidence": "OPEN_SOURCE_FINAL_INTEGRATION_REPORT.md"
+    },
+    {
+      "id": "FEAT-05",
+      "area": "3. Parquet Lake & DuckDB Data",
+      "feature": "1,036 normalized D1 parquet files, 152 symbols (147 US, 5 HK), 247,271 rows, DuckDB exact match, 499 ECB PIT FX rows",
+      "status": "PASS",
+      "evidence": "MARKET_DATA_INTEGRITY_REPORT.md"
+    },
+    {
+      "id": "FEAT-06",
+      "area": "3. Parquet Lake Manifest Integrity",
+      "feature": "GET /api/data/lake/symbols manifest checksum verification",
+      "status": "FAIL",
+      "defect_id": "BUG-002",
+      "reason": "Live API returns integrity_ok=false with 286 CORRUPTED_HASH mismatches because 2026-12-05 Longbridge backfill updated 2025/2026 parquet files without refreshing lake_manifest.json (dated 2026-12-04).",
+      "evidence": "MARKET_DATA_INTEGRITY_REPORT.md"
+    },
+    {
+      "id": "FEAT-07",
+      "area": "3. Intraday Quote Stream Telemetry",
+      "feature": "Live market session tick frequency and P50/P95/P99 latency benchmark",
+      "status": "BLOCKED",
+      "reason": "Test executed on Sunday 2026-12-06 (US & HK markets closed); WebSocket handshake & sidecar CONNECTED verified.",
+      "evidence": "MARKET_DATA_INTEGRITY_REPORT.md"
+    },
+    {
+      "id": "FEAT-08",
+      "area": "4. Quantitative Backtest Correctness",
+      "feature": "T->T+1 anti-lookahead, 4-scenario independent ledger cross-validation (0.00 diff), NVDA.US+700.HK PIT FX & annualization 260 formula parity, corporate split invariance",
+      "status": "PASS",
+      "evidence": "BACKTEST_FINANCIAL_CORRECTNESS_REPORT.md"
+    },
+    {
+      "id": "FEAT-09",
+      "area": "5. HTTPS & Reverse Proxy Gate",
+      "feature": "https://aqts.quoriva.eu.cc/ HTTP->HTTPS 301 & unauthenticated 401 Basic Auth enforcement",
+      "status": "PASS",
+      "evidence": "FULL_SITE_BROWSER_E2E_REPORT.md"
+    },
+    {
+      "id": "FEAT-10",
+      "area": "5. Full-Site SPA Navigation & Responsive UI",
+      "feature": "All 10 UI routes render without JS/console/5xx errors across desktop/tablet/mobile with hash reload persistence",
+      "status": "PASS",
+      "evidence": "FULL_SITE_BROWSER_E2E_REPORT.md"
+    },
+    {
+      "id": "FEAT-11",
+      "area": "5. Interactive UI Controls & Error Handling",
+      "feature": "Chart load/zoom/inspector, Strategy Lab AI pause toggle, Data Lake search & Dry-Run preview, Backtest invalid input rejection & valid run rendering",
+      "status": "PASS",
+      "evidence": "FULL_SITE_BROWSER_E2E_REPORT.md"
+    },
+    {
+      "id": "FEAT-12",
+      "area": "6. Custom Strategy DSL CRUD & Sandbox Security",
+      "feature": "Create/Get/Put v2/Versions/Duplicate/Export/Reimport/Delete, pinned @v1 vs @v2 execution diff, code injection 422 rejection",
+      "status": "PASS",
+      "evidence": "FULL_SITE_BROWSER_E2E_REPORT.md"
+    },
+    {
+      "id": "FEAT-13",
+      "area": "6. 10 Custom Strategy Types Backtest Execution",
+      "feature": "All 10 strategy categories execute on real US/HK Parquet + PIT FX with HK 100-share board lot enforcement & deterministic repeatability",
+      "status": "PASS",
+      "evidence": "FULL_SITE_BROWSER_E2E_REPORT.md"
+    },
+    {
+      "id": "FEAT-14",
+      "area": "7. Multi-Strategy Compare & Grid Param Optimizer",
+      "feature": "/api/backtests/compare (3 strategies) & /api/optimize/params (budget guard 400 + grid 12 execution 200)",
+      "status": "PASS",
+      "evidence": "FULL_SITE_BROWSER_E2E_REPORT.md"
+    },
+    {
+      "id": "FEAT-15",
+      "area": "8. Encrypted AI & News Config + Persistence",
+      "feature": "PUT/GET masked config, ciphertext-only SQLite storage, survival across server restart",
+      "status": "PASS",
+      "evidence": "AI_NEWS_AUTOMATION_ACCEPTANCE.md"
+    },
+    {
+      "id": "FEAT-16",
+      "area": "8. News Ingestion, SSRF Defense & Prompt-Injection Neutralization",
+      "feature": "Default SSRF block on loopback/metadata IPs, RSS/JSON clustering & symbol mapping, synthesize_report prompt-injection directive replacement",
+      "status": "PASS",
+      "evidence": "AI_NEWS_AUTOMATION_ACCEPTANCE.md"
+    },
+    {
+      "id": "FEAT-17",
+      "area": "8. Headless Background Scheduler & Multi-Agent Governance",
+      "feature": "2 closed-browser BACKGROUND_TIMER runs, FORBIDDEN_CAPABILITIES (SUBMIT_BROKER_ORDER) 403 reject, NVDA research workflow & immutable audit",
+      "status": "PASS",
+      "evidence": "AI_NEWS_AUTOMATION_ACCEPTANCE.md"
+    },
+    {
+      "id": "FEAT-18",
+      "area": "8. Live Paid External LLM Inference",
+      "feature": "Real external LLM API completion call (deepseek/openai)",
+      "status": "BLOCKED",
+      "reason": "No user-supplied live LLM API key or spending budget authorized for acceptance run.",
+      "evidence": "AI_NEWS_AUTOMATION_ACCEPTANCE.md"
+    },
+    {
+      "id": "FEAT-19",
+      "area": "9. Shadow OMS Full Order Lifecycle & Concurrency",
+      "feature": "Market/Limit BUY/SELL fills, cash/short rejects, partial LIMIT frozen_cash + cancel release, idempotent replay/409, HK lot reject, 8-thread concurrency, restart recovery",
+      "status": "PASS",
+      "evidence": "SHADOW_OMS_RISK_ACCEPTANCE.md"
+    },
+    {
+      "id": "FEAT-20",
+      "area": "9. Risk OS, Kill Switch & Double-Entry Reconciliation",
+      "feature": "Sunday STALE_MARKET_DATA & 43.76% deviation fail-closed, Kill Switch + CONFIRM_MANUAL_RESUME, V4 proposal reduce & live-mode 403, reconcile balanced=true (36 entries)",
+      "status": "PASS",
+      "evidence": "SHADOW_OMS_RISK_ACCEPTANCE.md"
+    },
+    {
+      "id": "FEAT-21",
+      "area": "9. Live Longbridge External Paper Order Placement",
+      "feature": "End-to-end 1-share Longbridge broker paper order round-trip",
+      "status": "BLOCKED",
+      "reason": "Out of scope per user authorization: paper-sidecar kept inactive/disabled and dry_run=true; zero broker orders placed.",
+      "evidence": "SHADOW_OMS_RISK_ACCEPTANCE.md"
+    },
+    {
+      "id": "FEAT-22",
+      "area": "10. Host Permissions, systemd Sandbox & Safety Locks",
+      "feature": "0640 /etc/aqts/*, 0600 .intel_master.key, zero journal secret leaks, dry_run=true, paper_mode_locked=true, broker_live_trading_enabled=false",
+      "status": "PASS",
+      "evidence": "SECURITY_AND_PERMISSIONS_REPORT.md"
+    },
+    {
+      "id": "FEAT-23",
+      "area": "10. Active Web Vulnerability Probes & pip-audit",
+      "feature": "SQLi (400), XSS (422), path traversal (404), untrusted Origin CSRF & bad operator password (403); 0 CVEs across venv_web (48) & venv_sidecar (16)",
+      "status": "PASS",
+      "evidence": "SECURITY_AND_PERMISSIONS_REPORT.md"
+    },
+    {
+      "id": "FEAT-24",
+      "area": "11. Isolated Load Benchmark & Fault Injection",
+      "feature": "20w /api/health P95=49.66ms (0 err), 3-symbol PIT FX backtest 1982.82ms, dead quote-sidecar graceful fail-closed without false kill-switch",
+      "status": "PASS",
+      "evidence": "PERFORMANCE_AND_SOAK_TEST_REPORT.md"
+    },
+    {
+      "id": "FEAT-25",
+      "area": "11. Long-Window Production Soak Tests (1h / 4h / 24h)",
+      "feature": "Continuous multi-hour RSS, latency & audit-chain soak observation",
+      "status": "NOT_RUN",
+      "reason": "Multi-hour window cannot complete inside single acceptance session; runnable read-only monitor_production_soak.py delivered.",
+      "evidence": "PERFORMANCE_AND_SOAK_TEST_REPORT.md"
+    },
+    {
+      "id": "FEAT-26",
+      "area": "11. Multi-Hour Scheduled Market-Hours Soak",
+      "feature": "Continuous intraday tick & broker reconciliation soak",
+      "status": "NOT_RUN",
+      "reason": "Requires active market hours + multi-hour window + enabled paper sidecar (all deferred by schedule/scope).",
+      "evidence": "PERFORMANCE_AND_SOAK_TEST_REPORT.md"
+    },
+    {
+      "id": "FEAT-27",
+      "area": "12. Backup Integrity & Isolated Restore Drill",
+      "feature": "sha256sum -c rc=0 on pre-Phase2 backup, 12/12 live & 11/11 backup SQLite PRAGMA integrity_check=ok, pre_rollback_guard rc=0 (G3:v4_phase2), restored boot on 18025 + audit chain valid + backtest OK",
+      "status": "PASS",
+      "evidence": "BACKUP_RESTORE_VERIFICATION.md"
+    },
+    {
+      "id": "FEAT-28",
+      "area": "13. Regression Test Suite (pytest)",
+      "feature": "Full repository automated test suite",
+      "status": "PASS",
+      "evidence": "FINAL_REGRESSION_RESULTS.json"
+    },
+    {
+      "id": "FEAT-29",
+      "area": "13. Security, PoC & Offline Autonomy Scripts",
+      "feature": "security_audit.py (0 violations), verify_poc_fixture.py, run_offline_autonomy_suite.py (27/27 runs)",
+      "status": "PASS",
+      "evidence": "FINAL_REGRESSION_RESULTS.json"
+    },
+    {
+      "id": "FEAT-30",
+      "area": "13. Static Lint & Strict Typing Gates (ruff + mypy)",
+      "feature": "Zero-error ruff check & mypy --strict across repo",
+      "status": "FAIL",
+      "defect_id": "BUG-008 / BUG-009",
+      "reason": "ruff check . exits 1 (496 findings incl. F821 undefined BarInterval in strategy_health.py:196); mypy packages apps exits 1 (14 errors in 8 files).",
+      "evidence": "FINAL_REGRESSION_RESULTS.json"
+    },
+    {
+      "id": "FEAT-31",
+      "area": "14. Production Monitoring & Acceptance Deliverables Packaging",
+      "feature": "MONITORING_PLAN, clean bundles (9d5a303), SHA256SUMS verification, zero secret leaks",
+      "status": "PASS",
+      "evidence": "PRODUCTION_MONITORING_PLAN.md"
+    },
+    {
+      "id": "FEAT-32",
+      "area": "14. Google Drive Evidence Sync (08_阶段验收报告)",
+      "feature": "Upload final reports & verify download-back against 1AJ2otONYRDV4e1Qgs_2DtesV3BYpRNQy",
+      "status": "PASS",
+      "reason": "Uploaded 6 core files + full zip archive to folder 1Vq-94VmGNANkNSTNdU4sXUkK7H6LUw10 and verified SHA-256 download-back match.",
+      "evidence": "FINAL_PRODUCTION_ACCEPTANCE_REPORT.md"
+    },
+    {
+      "id": "FEAT-33",
+      "area": "1. Live Safety Guard Post-Verification",
+      "feature": "All acceptance runs strictly read-only on production services, DBs, and configs",
+      "status": "PASS",
+      "evidence": "FINAL_PRODUCTION_ACCEPTANCE_REPORT.md"
+    }
+  ]
+}

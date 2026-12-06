@@ -34,6 +34,13 @@ window.AQTSPages = window.AQTSPages || {};
     const ksActive = !!safety.kill_switch_active;
     const dailyHalted = !!safety.daily_halted;
     const isDryRun = !!safety.dry_run;
+    const alertH = safety.alert_health || { state: "unconfigured", label_zh: "未配置" };
+    const alertPillCls =
+      alertH.state === "ok"
+        ? "status-ok"
+        : (alertH.state === "last_test_failed" || alertH.state === "decrypt_failed")
+          ? "status-danger"
+          : "status-warn";
     const sysStatusText = ksActive
       ? "已停止（KillSwitch 激活）"
       : dailyHalted
@@ -88,6 +95,7 @@ window.AQTSPages = window.AQTSPages || {};
         '</div>' +
         '<div class="page-actions" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">' +
           '<span class="status-pill ' + sysStatusCls + '"><span class="status-dot"></span>' + A.esc(sysStatusText) + '</span>' +
+          '<span class="status-pill ' + alertPillCls + '" id="v4-alert-health-pill"><span class="status-dot"></span>告警：' + A.esc(alertH.label_zh || "未配置") + '</span>' +
           (ksActive
             ? '<button class="btn btn-secondary" type="button" id="v4-btn-ks-reset">人工核验并恢复</button>'
             : '<button class="btn btn-danger" type="button" id="v4-btn-ks-stop" style="font-weight:700;padding:10px 18px;">一键停止自动交易 (KillSwitch)</button>') +
@@ -355,10 +363,11 @@ window.AQTSPages = window.AQTSPages || {};
 
   /* ================= 4. 设置 ================= */
   window.AQTSPages.settings = async function renderSettingsV4(el) {
-    const [safety, aiCfg, adapters] = await Promise.all([
+    const [safety, aiCfg, adapters, alertCfg] = await Promise.all([
       A.api("/api/v4/safety/status"),
       A.api("/api/v4/ai/config"),
       A.api("/api/v4/ai/news-adapters"),
+      A.api("/api/v4/safety/alerts/config").catch(() => ({ state: "unconfigured", label_zh: "未配置" })),
     ]);
     if (!el.isConnected) return;
     const pol = safety.policy || {};
@@ -413,6 +422,23 @@ window.AQTSPages = window.AQTSPages || {};
             }).join("") +
             "</tbody></table></div>"
           : '<p class="muted">暂未配置新闻适配器。</p>') +
+      '</div>' +
+
+      '<div class="card"><div class="card-header"><h2 class="card-title">4. 告警通知渠道（Telegram · 服务端加密存储 + 双重鉴权）</h2></div>' +
+        '<div class="banner ' + (alertCfg.state === "ok" ? "banner-info" : "banner-warn") + '" style="margin-bottom:12px;">' +
+          '<strong>状态：' + A.esc(alertCfg.label_zh || "未配置") + '</strong> · ' +
+          A.esc(alertCfg.conflict_note || "设置页加密配置优先于环境变量兜底") +
+          (alertCfg.last_test_at_utc ? (' · 最近测试：' + A.esc(String(alertCfg.last_test_at_utc).slice(0, 19).replace("T", " "))) : "") +
+        '</div>' +
+        '<div class="form-grid">' +
+          '<label>Telegram Bot Token（当前：' + A.esc(alertCfg.bot_token_masked || "未填写") + '）<small class="muted">服务端主密钥 Fernet 加密存储；留空保持原值，永不明文回传</small><input id="s-tg-token" type="password" autocomplete="new-password" placeholder="输入新的 Bot Token" /></label>' +
+          '<label>Telegram Chat ID（当前：' + A.esc(alertCfg.chat_id_masked || "未填写") + '）<small class="muted">修改目标时将先向旧目标发送变更告警通知</small><input id="s-tg-chat" type="text" autocomplete="off" placeholder="例如 -1001234567890" /></label>' +
+          '<label>管理操作口令（必填 · 连续 5 次错误锁定 15 分钟）<small class="muted">仅服务端 scrypt 校验，前端与本地存储均不保存</small><input id="s-tg-admin-pwd" type="password" autocomplete="off" placeholder="每次保存或测试时手动输入" /></label>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">' +
+          '<button class="btn btn-primary" type="button" id="s-save-alert">保存告警配置</button>' +
+          '<button class="btn btn-secondary" type="button" id="s-test-alert">发送测试告警</button>' +
+        '</div>' +
       '</div>';
 
     document.getElementById("s-save-ai").onclick = async function () {
@@ -479,6 +505,50 @@ window.AQTSPages = window.AQTSPages || {};
         window.AQTSPages.settings(el);
       };
     });
+    const saveAlertBtn = document.getElementById("s-save-alert");
+    if (saveAlertBtn) {
+      saveAlertBtn.onclick = async function () {
+        const tokEl = document.getElementById("s-tg-token");
+        const chatEl = document.getElementById("s-tg-chat");
+        const pwdEl = document.getElementById("s-tg-admin-pwd");
+        try {
+          await A.api("/api/v4/safety/alerts/config", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json", "X-AQTS-CSRF": "1" },
+            body: JSON.stringify({
+              bot_token: tokEl.value.trim(),
+              chat_id: chatEl.value.trim(),
+              operator_password: pwdEl.value,
+            }),
+          });
+          A.toast("Telegram 告警配置已加密保存，请点击发送测试告警验通", "ok");
+          window.AQTSPages.settings(el);
+        } finally {
+          tokEl.value = "";
+          pwdEl.value = "";
+        }
+      };
+    }
+    const testAlertBtn = document.getElementById("s-test-alert");
+    if (testAlertBtn) {
+      testAlertBtn.onclick = async function () {
+        const pwdEl = document.getElementById("s-tg-admin-pwd");
+        try {
+          const r = await A.api("/api/v4/safety/alerts/test", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-AQTS-CSRF": "1" },
+            body: JSON.stringify({ operator_password: pwdEl.value }),
+          });
+          A.toast(
+            r.delivered ? "Telegram 测试告警发送成功" : ("发送失败：" + (r.error || "请检查网络与配置")),
+            r.delivered ? "ok" : "warn"
+          );
+          window.AQTSPages.settings(el);
+        } finally {
+          pwdEl.value = "";
+        }
+      };
+    }
   };
 
   /* ================= 5. 日志（不可篡改审计日志 + 系统日志） ================= */

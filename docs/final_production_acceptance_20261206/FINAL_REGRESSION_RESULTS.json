@@ -1,0 +1,82 @@
+{
+  "generated_at_utc": "2026-12-06T04:35:00+00:00",
+  "target_repo_path": "/root/.gemini/antigravity/scratch/aqts_v2_wt/remediation_014",
+  "repo_head_sha": "4a79bd35140bbc2cf9d2aeac7a06bc53dea65498",
+  "deployed_prod_sha": "9d5a30357d01badbcb59217b513fd17064160eeb",
+  "deployed_prod_tag": "v4.1.1-phase2-hardened",
+  "python_executable": "/opt/aqts/venv_web/bin/python",
+  "gates": [
+    {
+      "id": "GATE-PYTEST",
+      "command": "/opt/aqts/venv_web/bin/python -m pytest -q",
+      "exit_code": 0,
+      "duration_seconds": 105.56,
+      "status": "PASS",
+      "summary": "388 passed, 0 failed, 1 Starlette httpx deprecation warning",
+      "log_path": "/opt/aqts-research/final_production_acceptance_20261206/logs/p8_pytest.log"
+    },
+    {
+      "id": "GATE-RUFF",
+      "command": "/opt/aqts/venv_web/bin/python -m ruff check .",
+      "exit_code": 1,
+      "duration_seconds": 0,
+      "status": "FAIL",
+      "summary": "Found 496 lint findings across configured src paths (444 E501 line-length, 9 F401 unused imports, 1 F821 undefined name BarInterval in strategy_health.py:196, 1 S608, 7 S105, 6 S106, 5 S603, 7 S110, 3 S310, 3 I001, 2 E741, 2 S607, 2 S108, 1 S112, 1 S314, 1 F841).",
+      "log_path": "/opt/aqts-research/final_production_acceptance_20261206/logs/p8_ruff.log"
+    },
+    {
+      "id": "GATE-MYPY",
+      "command": "/opt/aqts/venv_web/bin/python -m mypy packages apps",
+      "exit_code": 1,
+      "duration_seconds": 4,
+      "status": "FAIL",
+      "summary": "Found 14 errors in 8 files across 90 source files checked (includes strategy_health.py:196 Name 'BarInterval' is not defined, mode_manager.py:557 Side|str .value, indicators.py:205 Decimal|None minus, safety_foundation.py:1876 / app.py:965 / routes_safety.py:332 AuditSinkProtocol signature mismatch, reconciler.py:99-100 int/Decimal assignment).",
+      "log_path": "/opt/aqts-research/final_production_acceptance_20261206/logs/p8_mypy.log"
+    },
+    {
+      "id": "GATE-SECURITY-AUDIT",
+      "command": "/opt/aqts/venv_web/bin/python scripts/security_audit.py",
+      "exit_code": 0,
+      "duration_seconds": 1,
+      "status": "PASS",
+      "summary": "SECURITY_AUDIT_PASSED: 0 violations across packages/, apps/, scripts/, and config/.",
+      "log_path": "/opt/aqts-research/final_production_acceptance_20261206/logs/p8_security_audit.log"
+    },
+    {
+      "id": "GATE-POC-FIXTURE",
+      "command": "/opt/aqts/venv_web/bin/python scripts/verify_poc_fixture.py",
+      "exit_code": 0,
+      "duration_seconds": 1,
+      "status": "PASS",
+      "summary": "BT-POC-001 T_CLOSE_TO_NEXT_OPEN: initial_cash=10000.00, final_nav=9721.70, max_accounting_error=0.00, trade_count=2",
+      "log_path": "/opt/aqts-research/final_production_acceptance_20261206/logs/p8_poc.log"
+    },
+    {
+      "id": "GATE-OFFLINE-AUTONOMY",
+      "command": "/opt/aqts/venv_web/bin/python scripts/run_offline_autonomy_suite.py",
+      "exit_code": 0,
+      "duration_seconds": 1.857,
+      "status": "PASS",
+      "summary": "27/27 runs PASSED across 3 repeats x 30 accelerated offline soak cycles (0 failed runs, 0 duplicate effective orders, 0/6 external network requests allowed, 51 risk rejections, 30 privilege escalations blocked, max_accounting_error=0.00, peak_rss_kb=142252).",
+      "log_path": "/opt/aqts-research/final_production_acceptance_20261206/logs/p8_autonomy.log"
+    },
+    {
+      "id": "GATE-PLAYWRIGHT-E2E",
+      "command": "/root/.gemini/antigravity/scratch/aqts_browser_venv/bin/python Playwright E2E + 10 custom DSL strategies",
+      "exit_code": 0,
+      "duration_seconds": null,
+      "status": "PASS",
+      "summary": "10/10 UI routes rendered cleanly (0 console/page/5xx errors, desktop/tablet/mobile overflow_x=false), 10/10 custom DSL strategies executed on real US/HK Parquet + PIT FX with determinism & HK 100-share board lot enforcement.",
+      "evidence_path": "/opt/aqts-research/final_production_acceptance_20261206/evidence/phase5_browser_e2e.json"
+    },
+    {
+      "id": "GATE-PIP-AUDIT",
+      "command": "uvx pip-audit on /opt/aqts/venv_web (48 pkgs) & /opt/aqts/venv_sidecar (16 pkgs)",
+      "exit_code": 0,
+      "duration_seconds": null,
+      "status": "PASS",
+      "summary": "No known vulnerabilities found in venv_web (rc=0) or venv_sidecar (rc=0).",
+      "evidence_path": "/opt/aqts-research/final_production_acceptance_20261206/evidence/phase6_ai_oms_sec.json"
+    }
+  ]
+}

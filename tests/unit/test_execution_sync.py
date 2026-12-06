@@ -180,6 +180,7 @@ def test_execution_sync_write_failure_retries_and_escalates_after_timeout_pausin
     assert reconcile_calls["count"] == 0  # reconcile skipped!
     assert gk.get_status()["kill_switch_active"] is False
     assert sup.get_status()["execution_sync"]["reconcile_paused_due_to_sync_failure"] is True
+    assert any("期间止损提案" in m and "需人工处理" in m for m in telegram_outbox)
 
     # Tick at t=+605s (> 600s escalation threshold) -> MUST escalate to EXECUTION_SYNC_TIMEOUT_ESCALATED + Telegram alert!
     rep2 = sup.run_cycle(now_epoch=t0 + 605.0)
@@ -187,7 +188,10 @@ def test_execution_sync_write_failure_retries_and_escalates_after_timeout_pausin
     assert reconcile_calls["count"] == 0
     assert sup.get_status()["execution_sync"]["escalated"] is True
     assert any("EXECUTION_SYNC_TIMEOUT_ESCALATED" in m for m in telegram_outbox)
-    assert len(gk.store.list_events(event_type="EXECUTION_SYNC_TIMEOUT_ESCALATED")) == 1
+    esc_events = gk.store.list_events(event_type="EXECUTION_SYNC_TIMEOUT_ESCALATED")
+    assert len(esc_events) == 1
+    assert "期间止损提案" in str(esc_events[0]["payload"])
+    assert any("EXECUTION_SYNC_TIMEOUT_ESCALATED" in m and "需人工处理" in m for m in telegram_outbox)
 
     # Now write recovers -> sync applies fill BEFORE reconcile -> reconcile runs & MATCHES!
     attempts["fail_mode"] = False

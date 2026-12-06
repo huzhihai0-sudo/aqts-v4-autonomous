@@ -247,3 +247,55 @@ def test_sidecar_offline_prevents_alert_storm_and_false_killswitch(tmp_path: Pat
     assert rep_ok.sidecar_offline is False
     assert rep_ok.reconcile_matched is True
     assert len(gk.store.list_events(event_type="SIDECAR_RECOVERED")) == 1
+
+
+def test_create_app_quote_heartbeat_uses_real_quote_hub_get_health(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    from aqts_broker.contracts import BrokerAuthorizationError
+    from aqts_broker.paper_sidecar_transport import HttpLongbridgePaperTransport
+    from aqts_data.realtime_quotes import RealtimeQuoteHub
+
+    monkeypatch.setenv("TRADING_MODE", "paper")
+    monkeypatch.setenv("AQTS_RUNTIME_MODE", "SHADOW_ONLINE")
+    monkeypatch.setenv("AQTS_ENABLE_SAFETY_SUPERVISOR_LOOP", "0")
+    monkeypatch.setenv("AQTS_PAPER_SIDECAR_URL", "http://127.0.0.1:19999")
+    monkeypatch.setattr(
+        RealtimeQuoteHub,
+        "_request_json",
+        lambda self, method, path, **kw: {"connection_state": "CONNECTED"},
+    )
+    monkeypatch.setattr(
+        HttpLongbridgePaperTransport,
+        "fetch_account_summary",
+        lambda self: (_ for _ in ()).throw(
+            BrokerAuthorizationError("Paper sidecar unreachable at http://127.0.0.1:19999: Connection refused")
+        ),
+    )
+    monkeypatch.setattr(
+        HttpLongbridgePaperTransport,
+        "fetch_executions",
+        lambda self, **kw: (_ for _ in ()).throw(
+            BrokerAuthorizationError("Paper sidecar unreachable at http://127.0.0.1:19999: Connection refused")
+        ),
+    )
+
+    app = create_app(state_dir=tmp_path)
+    client = TestClient(app)
+
+    tick_resp = client.post("/api/v4/safety/supervisor/tick")
+    assert tick_resp.status_code == 200
+    rep = tick_resp.json()
+    assert rep["sidecar_offline"] is True
+    assert rep["quote_heartbeat_age_sec"] is not None
+    assert rep["quote_stalled"] is False
+
+    audit = client.get("/api/v4/safety/audit").json()
+    event_types = [e["event_type"] for e in audit["events"]]
+    assert "SUPERVISOR_QUOTE_HEARTBEAT_ERROR" not in event_types
+    assert event_types.count("SIDECAR_UNAVAILABLE") == 1
+
+    safety = client.get("/api/v4/safety/status").json()
+    assert safety["kill_switch_active"] is False
+    assert safety["audit_chain_valid"] is True
+

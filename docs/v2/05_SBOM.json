@@ -1,0 +1,808 @@
+{
+  "schema_version": "aqts-sbom-v2.0",
+  "generated_at_utc": "2026-12-05T03:20:00Z",
+  "status": "CONFIRMED",
+  "aqts_baseline": {
+    "repo_path": "/root/.gemini/antigravity/scratch/aqts",
+    "lockfile": "requirements-v2.0.lock",
+    "pyproject_version": "3.0.0rc1",
+    "python_target": ">=3.12,<3.15",
+    "venv_python": "3.12.16",
+    "total_lockfile_entries": 46,
+    "active_linux_installed_packages": 45,
+    "conditional_win32_only_entries": 1,
+    "agpl_action_required": false
+  },
+  "aqts_locked_python_dependencies": [
+    {
+      "name": "annotated-doc",
+      "pinned_version": "0.0.7",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "annotated-types",
+      "pinned_version": "0.8.0",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "anyio",
+      "pinned_version": "4.16.0",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "ast-serialize",
+      "pinned_version": "0.13.1",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "backtesting",
+      "pinned_version": "0.6.6",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": false,
+      "spdx_license": "AGPL-3.0-or-later",
+      "compliance_risk": "REMOVED_IN_V2_WAVE4",
+      "notes": "Removed from cross_validation.py, pyproject.toml, lockfiles, and uninstalled from aqts_venv_py312; replaced by clean-room Decimal independent_verifier.py."
+    },
+    {
+      "name": "websockets",
+      "pinned_version": "17.4",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "BSD-3-Clause",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Added in V2 Wave 4 for live ASGI WebSocket support (/ws/quotes)."
+    },
+    {
+      "name": "bokeh",
+      "pinned_version": "3.9.2",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "BSD-3-Clause",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "certifi",
+      "pinned_version": "2026.11.20",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MPL-2.0",
+      "compliance_risk": "LOW_FILE_LEVEL_COPYLEFT",
+      "notes": "File-level copyleft on certifi CA bundle files; unmodified runtime dependency is compatible."
+    },
+    {
+      "name": "click",
+      "pinned_version": "8.5.1",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "BSD-3-Clause",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "colorama",
+      "pinned_version": "0.4.6",
+      "environment_marker": "sys_platform == \"win32\"",
+      "installed_in_aqts_venv_py312": false,
+      "spdx_license": "BSD-3-Clause",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Windows-only platform marker (sys_platform == 'win32'); not installed in Linux aqts_venv_py312."
+    },
+    {
+      "name": "contourpy",
+      "pinned_version": "1.3.3",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "BSD-3-Clause",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified via dist-info License header."
+    },
+    {
+      "name": "duckdb",
+      "pinned_version": "2.0.1",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified via Classifier: MIT License."
+    },
+    {
+      "name": "fastapi",
+      "pinned_version": "0.165.0",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "h11",
+      "pinned_version": "0.16.0",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified via dist-info License."
+    },
+    {
+      "name": "httpcore",
+      "pinned_version": "1.0.9",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "BSD-3-Clause",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "httpx",
+      "pinned_version": "0.29.0",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "BSD-3-Clause",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "idna",
+      "pinned_version": "3.20",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "BSD-3-Clause",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "iniconfig",
+      "pinned_version": "2.3.1",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "jinja2",
+      "pinned_version": "3.1.6",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "BSD-3-Clause",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified via Classifier + LICENSE.txt."
+    },
+    {
+      "name": "librt",
+      "pinned_version": "0.17.0",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "markupsafe",
+      "pinned_version": "3.0.4",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "BSD-3-Clause",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "mypy",
+      "pinned_version": "2.4.1",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "mypy-extensions",
+      "pinned_version": "1.2.0",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "narwhals",
+      "pinned_version": "2.30.0",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "numpy",
+      "pinned_version": "2.4.6",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "opentelemetry-api",
+      "pinned_version": "1.45.3",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "Apache-2.0",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "packaging",
+      "pinned_version": "26.4",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "Apache-2.0 OR BSD-2-Clause",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "pandas",
+      "pinned_version": "3.1.2",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "BSD-3-Clause",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "pathspec",
+      "pinned_version": "1.1.1",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MPL-2.0",
+      "compliance_risk": "LOW_FILE_LEVEL_COPYLEFT",
+      "notes": "File-level copyleft (transitive via mypy/ruff dev tools); unmodified usage is compatible."
+    },
+    {
+      "name": "pillow",
+      "pinned_version": "13.0.0",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT-CMU",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "plotly",
+      "pinned_version": "7.2.0",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "pluggy",
+      "pinned_version": "1.7.0",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified via dist-info License."
+    },
+    {
+      "name": "pyarrow",
+      "pinned_version": "26.0.0",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "Apache-2.0",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "pydantic",
+      "pinned_version": "2.14.4",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "pydantic-core",
+      "pinned_version": "2.50.5",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "pygments",
+      "pinned_version": "2.21.0",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "BSD-2-Clause",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "pytest",
+      "pinned_version": "9.2.0",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "python-dateutil",
+      "pinned_version": "4.0.0",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "BSD-3-Clause",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "pyyaml",
+      "pinned_version": "6.0.4",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified via dist-info License."
+    },
+    {
+      "name": "ruff",
+      "pinned_version": "0.17.6",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "starlette",
+      "pinned_version": "1.10.0",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "BSD-3-Clause",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "tornado",
+      "pinned_version": "6.6.1",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "Apache-2.0",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified via dist-info License."
+    },
+    {
+      "name": "typing-extensions",
+      "pinned_version": "4.16.0",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "PSF-2.0",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Python Software Foundation License 2.0."
+    },
+    {
+      "name": "typing-inspection",
+      "pinned_version": "0.4.5",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "MIT",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "tzdata",
+      "pinned_version": "2026.6",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "Apache-2.0",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified via dist-info License."
+    },
+    {
+      "name": "uvicorn",
+      "pinned_version": "0.55.0",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "BSD-3-Clause",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    },
+    {
+      "name": "xyzservices",
+      "pinned_version": "2026.9.1",
+      "environment_marker": null,
+      "installed_in_aqts_venv_py312": true,
+      "spdx_license": "BSD-3-Clause",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified in aqts_venv_py312 dist-info METADATA."
+    }
+  ],
+  "isolated_sidecar_dependencies": [
+    {
+      "name": "longbridge",
+      "pinned_version": "5.6.1",
+      "venv": "/root/.gemini/antigravity/scratch/aqts_paper_probe_venv",
+      "installed": true,
+      "spdx_license": "MIT OR Apache-2.0",
+      "compliance_risk": "PERMISSIVE",
+      "notes": "Verified from longbridge-5.6.1.dist-info/METADATA; isolated from aqts_venv_py312 in V1 and slated for isolated sidecar/adapter in V2."
+    }
+  ],
+  "researched_open_source_repositories": [
+    {
+      "name": "backtrader",
+      "url": "https://github.com/mementum/backtrader",
+      "default_branch": "master",
+      "head_sha": "b853d7c90b6721476eb5a5ea3135224e33db1f14",
+      "latest_release_or_tag": "1.9.74.123",
+      "last_commit_date": "2023-04-19T16:13:08+02:00",
+      "disk_mb": 31,
+      "git_fsck_connectivity_ok": true,
+      "submodules": [],
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": [],
+      "spdx_license": "GPL-3.0-or-later",
+      "license_category": "Strong Copyleft (GPL-3.0+)",
+      "mixed_licenses": [],
+      "binary_artifacts_count": 0,
+      "large_data_files_count": 0,
+      "integration_status": "BLOCKED",
+      "code_reuse_verdict": "BLOCKED (GPL-3.0-or-later + unmaintained since 2023-04 + Python 3.12 broken)",
+      "notes": "Clean-room conceptual reference only (slippage clamping / multi-TF replay alignment)"
+    },
+    {
+      "name": "vnpy",
+      "url": "https://github.com/vnpy/vnpy",
+      "default_branch": "master",
+      "head_sha": "c6e231caf32b7fc97e6459817fff66458cf7e7c4",
+      "latest_release_or_tag": "4.5.0",
+      "last_commit_date": "2026-10-06T17:38:50+08:00",
+      "disk_mb": 366,
+      "git_fsck_connectivity_ok": true,
+      "submodules": [],
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": [],
+      "spdx_license": "MIT",
+      "license_category": "Permissive",
+      "mixed_licenses": [],
+      "binary_artifacts_count": 0,
+      "large_data_files_count": 0,
+      "integration_status": "ADAPTER_CANDIDATE",
+      "code_reuse_verdict": "REFERENCE_ONLY / CLEAN_ROOM_DECIMAL_ADAPTATION (MIT copyright preservation if adapted)",
+      "notes": "Requires PySide6/pyqtgraph/ta-lib for full install; clean-room Decimal adaptation preferred; pickle RCE in vnpy.rpc must NOT be adopted"
+    },
+    {
+      "name": "Qbot",
+      "url": "https://github.com/UFund-Me/Qbot",
+      "default_branch": "main",
+      "head_sha": "f0425ae4ae8bd02b79656b8f7039f4cd6874095e",
+      "latest_release_or_tag": "qbot-pro_v1.2.1",
+      "last_commit_date": "2026-03-11T20:16:11+08:00",
+      "disk_mb": 1059,
+      "git_fsck_connectivity_ok": true,
+      "submodules": [],
+      "license_files": [
+        "LICENSE",
+        "docs/LICENSE",
+        "pyfunds/coffeelings/LICENSE",
+        "pytrader/frontend/LICENSE"
+      ],
+      "notice_files": [],
+      "spdx_license": "MIT AND GPL-3.0-or-later AND Apache-2.0 AND CC-BY-NC-SA-4.0",
+      "license_category": "Mixed / Contaminated (GPL-3.0 + Non-Commercial)",
+      "mixed_licenses": [
+        "LICENSE (MIT)",
+        "docs/LICENSE (GPL-3.0-or-later)",
+        "pyfunds/coffeelings/LICENSE (GPL-3.0-or-later)",
+        "qbot/plugins/investool/LICENSE (Apache-2.0)",
+        "qbot/asserts/statics/imgs/license_by-nc-sa_4.0.png (CC-BY-NC-SA-4.0)",
+        "qbot/engine/trade/easytrader/LICENSE (MIT)",
+        "pytrader/frontend/LICENSE (MIT)",
+        "qbot/engine/trade/trading/bitcoin-arbitrage/LICENSE (MIT)"
+      ],
+      "binary_artifacts_count": 27,
+      "large_data_files_count": 1005,
+      "integration_status": "BLOCKED",
+      "code_reuse_verdict": "BLOCKED (mixed GPL-3.0 + CC-BY-NC-SA-4.0 + 27 opaque binary DLL/EXE artifacts + Python 3.8 rot)",
+      "notes": "Vendors multiple upstream projects with conflicting licenses and prebuilt CTP DLLs / base.exe"
+    },
+    {
+      "name": "jesse",
+      "url": "https://github.com/jesse-ai/jesse",
+      "default_branch": "master",
+      "head_sha": "58ff14ff58ba691b0733601f26a9b0e1f4f0e7d8",
+      "latest_release_or_tag": "v3.7.4",
+      "last_commit_date": "2026-12-03T19:17:43+01:00",
+      "disk_mb": 204,
+      "git_fsck_connectivity_ok": true,
+      "submodules": [],
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": [],
+      "spdx_license": "MIT",
+      "license_category": "Permissive (with external native libs)",
+      "mixed_licenses": [
+        "requirements.txt pins jesse-rust==1.3.1; 9 prebuilt .so/.dll signer libraries under drivers/{Lighter,Apex}"
+      ],
+      "binary_artifacts_count": 9,
+      "large_data_files_count": 0,
+      "integration_status": "REFERENCE_ONLY",
+      "code_reuse_verdict": "REFERENCE_ONLY / CLEAN_ROOM_DECIMAL_ADAPTATION (avoid driver binaries and process-global StoreClass)",
+      "notes": "Pure-Python risk sizing and Moving Block Bootstrap concepts safe to clean-room port with MIT notice"
+    },
+    {
+      "name": "freqtrade",
+      "url": "https://github.com/freqtrade/freqtrade",
+      "default_branch": "develop",
+      "head_sha": "fffb57865e6030b7f5154dbea1f35ac2d2d23b98",
+      "latest_release_or_tag": "2026.11",
+      "last_commit_date": "2026-12-04T06:50:54+01:00",
+      "disk_mb": 855,
+      "git_fsck_connectivity_ok": true,
+      "submodules": [],
+      "license_files": [
+        "LICENSE",
+        "ft_client/LICENSE"
+      ],
+      "notice_files": [],
+      "spdx_license": "GPL-3.0-only",
+      "license_category": "Strong Copyleft (GPL-3.0)",
+      "mixed_licenses": [
+        "ft_client/LICENSE (GPL-3.0-only)"
+      ],
+      "binary_artifacts_count": 0,
+      "large_data_files_count": 13,
+      "integration_status": "BLOCKED",
+      "code_reuse_verdict": "BLOCKED (GPL-3.0-only; clean-room behavioral/architectural study only)",
+      "notes": "Clean-room study only for Lookahead Bias Detector & Composable ProtectionManager concepts"
+    },
+    {
+      "name": "nautilus_trader",
+      "url": "https://github.com/nautechsystems/nautilus_trader",
+      "default_branch": "develop",
+      "head_sha": "b3cfb5b7fca74937732dd393b5ae716ea74d5188",
+      "latest_release_or_tag": "v2.0.0rc10",
+      "last_commit_date": "2026-12-04T20:58:18+10:00",
+      "disk_mb": 507,
+      "git_fsck_connectivity_ok": true,
+      "submodules": [],
+      "license_files": [
+        "LICENSE",
+        "crates/analysis/LICENSE",
+        "crates/backtest/LICENSE",
+        "crates/cli/LICENSE",
+        "crates/common/LICENSE",
+        "crates/core/LICENSE",
+        "crates/cryptography/LICENSE",
+        "crates/data/LICENSE",
+        "crates/event_store/LICENSE",
+        "crates/execution/LICENSE",
+        "crates/indicators/LICENSE",
+        "crates/infrastructure/LICENSE",
+        "crates/live/LICENSE",
+        "crates/model/LICENSE",
+        "crates/network/LICENSE",
+        "crates/persistence/LICENSE",
+        "crates/plugin/LICENSE",
+        "crates/portfolio/LICENSE",
+        "crates/pyo3/LICENSE",
+        "crates/risk/LICENSE",
+        "crates/serialization/LICENSE",
+        "crates/system/LICENSE",
+        "crates/testkit/LICENSE",
+        "crates/trading/LICENSE",
+        "patches/pyo3-stub-gen/LICENSE-APACHE",
+        "patches/pyo3-stub-gen/LICENSE-MIT",
+        "python/LICENSE"
+      ],
+      "notice_files": [],
+      "spdx_license": "LGPL-3.0-only",
+      "license_category": "Weak Copyleft (LGPL-3.0)",
+      "mixed_licenses": [
+        "patches/pyo3-stub-gen (Apache-2.0 OR MIT)",
+        "crates/adapters/finfeed/test_data/published/LICENSE (MIT)"
+      ],
+      "binary_artifacts_count": 0,
+      "large_data_files_count": 13,
+      "integration_status": "ADAPTER_CANDIDATE",
+      "code_reuse_verdict": "BLOCKED_FOR_CORE_COPY; clean-room architecture study only, or optional external LGPL-3.0 §4 dynamically/process-isolated adapter",
+      "notes": "Requires Python >=3.13,<3.16 on v2 develop; 41 symlinked crates/*/LICENSE -> ../../LICENSE; no .gitmodules"
+    },
+    {
+      "name": "qlib",
+      "url": "https://github.com/microsoft/qlib",
+      "default_branch": "main",
+      "head_sha": "54355232463878d2eebb91fe0ee5fa7fa1f5976c",
+      "latest_release_or_tag": "v0.9.8",
+      "last_commit_date": "2026-10-08T18:15:27+08:00",
+      "disk_mb": 29,
+      "git_fsck_connectivity_ok": true,
+      "submodules": [],
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": [],
+      "spdx_license": "MIT",
+      "license_category": "Permissive",
+      "mixed_licenses": [],
+      "binary_artifacts_count": 0,
+      "large_data_files_count": 2,
+      "integration_status": "REFERENCE_ONLY",
+      "code_reuse_verdict": "REFERENCE_ONLY / CLEAN_ROOM_DECIMAL_ADAPTATION (MIT copyright preservation; omit MLflow/Redis/Mongo/dill stack)",
+      "notes": "2 pickled example CSI300 LSTM artifacts in examples/benchmarks/LSTM/; safe to study/port DataHandlerLP, Alpha158, ShrinkCovEstimator, IC metrics"
+    },
+    {
+      "name": "hummingbot",
+      "url": "https://github.com/hummingbot/hummingbot",
+      "default_branch": "master",
+      "head_sha": "3351adad0a09f6a57a202219d3e52fe794672421",
+      "latest_release_or_tag": "v2.18.0",
+      "last_commit_date": "2026-11-18T21:29:45+08:00",
+      "disk_mb": 585,
+      "git_fsck_connectivity_ok": true,
+      "submodules": [],
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": [],
+      "spdx_license": "Apache-2.0",
+      "license_category": "Permissive (with patent grant & NOTICE rule)",
+      "mixed_licenses": [],
+      "binary_artifacts_count": 0,
+      "large_data_files_count": 0,
+      "integration_status": "REFERENCE_ONLY",
+      "code_reuse_verdict": "REFERENCE_ONLY / CLEAN_ROOM_DECIMAL_ADAPTATION (Apache-2.0 copyright/NOTICE preservation; omit crypto SDKs & external telemetry)",
+      "notes": "ClientOrderTracker, AsyncThrottler, and Strategy V2 ExecutorBase state machines are prime clean-room references"
+    },
+    {
+      "name": "Lean",
+      "url": "https://github.com/QuantConnect/Lean",
+      "default_branch": "master",
+      "head_sha": "5871a1d2832b2e604d65060abce3ecd5d9a14c6a",
+      "latest_release_or_tag": "18305",
+      "last_commit_date": "2026-12-04T12:40:35-03:00",
+      "disk_mb": 875,
+      "git_fsck_connectivity_ok": true,
+      "submodules": [],
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": [],
+      "spdx_license": "Apache-2.0",
+      "license_category": "Permissive (with patent grant & NOTICE rule)",
+      "mixed_licenses": [],
+      "binary_artifacts_count": 0,
+      "large_data_files_count": 193,
+      "integration_status": "REFERENCE_ONLY",
+      "code_reuse_verdict": "REFERENCE_ONLY / CLEAN_ROOM_DECIMAL_ADAPTATION (Apache-2.0 copyright preservation; do NOT embed .NET 10 / pythonnet 3.11)",
+      "notes": "Pure-Python Algorithm.Framework Risk/Portfolio models and market-hours-database schema patterns are top clean-room references"
+    },
+    {
+      "name": "zipline-reloaded",
+      "url": "https://github.com/stefan-jansen/zipline-reloaded",
+      "default_branch": "main",
+      "head_sha": "bdf356fa8af4673a87fa9544d5e2040d826b78d8",
+      "latest_release_or_tag": "3.2.2",
+      "last_commit_date": "2026-12-01T09:01:48-05:00",
+      "disk_mb": 215,
+      "git_fsck_connectivity_ok": true,
+      "submodules": [],
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": [],
+      "spdx_license": "Apache-2.0",
+      "license_category": "Permissive (with patent grant & NOTICE rule)",
+      "mixed_licenses": [],
+      "binary_artifacts_count": 0,
+      "large_data_files_count": 2,
+      "integration_status": "REFERENCE_ONLY",
+      "code_reuse_verdict": "REFERENCE_ONLY / CLEAN_ROOM_DECIMAL_ADAPTATION (Apache-2.0 copyright preservation; omit bcolz/HDF5/pickle/exec runners)",
+      "notes": "Pipeline DAG, ex-date vs pay-date dividend settlement, and rolling 1/3/6/12M risk reports are prime clean-room references"
+    },
+    {
+      "name": "alphalens",
+      "url": "https://github.com/quantopian/alphalens",
+      "default_branch": "master",
+      "head_sha": "77084f1e4c2c0be407e032d444fb19e4be4b0f37",
+      "latest_release_or_tag": "v0.4.0",
+      "last_commit_date": "2020-04-27T14:40:41-04:00",
+      "disk_mb": 122,
+      "git_fsck_connectivity_ok": true,
+      "submodules": [],
+      "license_files": [
+        "LICENSE"
+      ],
+      "notice_files": [],
+      "spdx_license": "Apache-2.0",
+      "license_category": "Permissive (with patent grant & NOTICE rule)",
+      "mixed_licenses": [
+        "versioneer.py (CC0-1.0 / Public Domain)"
+      ],
+      "binary_artifacts_count": 0,
+      "large_data_files_count": 0,
+      "integration_status": "REFERENCE_ONLY",
+      "code_reuse_verdict": "REFERENCE_ONLY / CLEAN_ROOM_DECIMAL_ADAPTATION (Apache-2.0 copyright preservation; archived 2020 package incompatible with pandas 3.x)",
+      "notes": "Core IC, Rank IC, quantile spread, and turnover math cleanly ported into pure Python 3.12 / pandas 3.x"
+    },
+    {
+      "name": "ai-trader",
+      "url": "https://github.com/HKUDS/AI-Trader",
+      "default_branch": "main",
+      "head_sha": "d03ff6c056b32ced735adf7c19ed8175adb1c8df",
+      "latest_release_or_tag": null,
+      "last_commit_date": "2026-06-11T17:26:01+08:00",
+      "disk_mb": 24,
+      "git_fsck_connectivity_ok": true,
+      "submodules": [],
+      "license_files": [],
+      "notice_files": [],
+      "spdx_license": "NOASSERTION",
+      "license_status": "UNCONFIRMED",
+      "license_category": "Unconfirmed / Missing License (Deleted in 676233a4)",
+      "mixed_licenses": [
+        "README.md:11 displays MIT badge linking to ./LICENSE, but git commit 676233a49ffe3d35bed9d592c1eb83e161a165a1 (2026-03-11) deleted LICENSE; zero LICENSE/COPYING/NOTICE files exist on HEAD"
+      ],
+      "binary_artifacts_count": 0,
+      "large_data_files_count": 0,
+      "integration_status": "BLOCKED",
+      "code_reuse_verdict": "BLOCKED (LICENSE_STATUS = UNCONFIRMED; zero code copy, adaptation, or distribution permitted in AQTS)",
+      "notes": "1 PNG image asset (assets/logo.png); 0 native executable/library binaries; clean-room behavioral/security study only; ai4trade.ai domain blocked by AQTS DLP"
+    },
+    {
+      "name": "tradingagents",
+      "url": "https://github.com/tauricresearch/tradingagents",
+      "default_branch": "main",
+      "head_sha": "121265d18d467ac717f7af99cb0d669c15d2e73c",
+      "latest_release_or_tag": "v1.0.1",
+      "last_commit_date": "2026-11-25T06:36:19+00:00",
+      "disk_mb": 20,
+      "git_fsck_connectivity_ok": true,
+      "submodules": [],
+      "license_files": [
+        "LICENSE",
+        "licenses/OFL-EncodeSansExpanded.txt",
+        "licenses/OFL-JetBrainsMono.txt"
+      ],
+      "notice_files": [],
+      "spdx_license": "Apache-2.0",
+      "license_status": "CONFIRMED",
+      "license_category": "Permissive (with patent grant & bundled SIL OFL-1.1 fonts)",
+      "mixed_licenses": [
+        "licenses/OFL-EncodeSansExpanded.txt (SIL OFL-1.1 for Encode Sans)",
+        "licenses/OFL-JetBrainsMono.txt (SIL OFL-1.1 for JetBrains Mono)"
+      ],
+      "binary_artifacts_count": 0,
+      "large_data_files_count": 0,
+      "integration_status": "REFERENCE_ONLY",
+      "code_reuse_verdict": "REFERENCE_ONLY / CLEAN_ROOM_PYTHON_DECIMAL_ADAPTATION (Apache-2.0 copyright preservation; BLOCKED as runtime dependency due to Node/Bun TS stack, 0 unit tests, and 9 known_at PIT omissions; do NOT bundle OFL font blobs)",
+      "notes": "v1.0.1 complete TypeScript/ESM rewrite; clean-room reference for SourceEvidenceStore [eN] citations, isolated specialist delegation, and post-decision settlement loop"
+    }
+  ]
+}

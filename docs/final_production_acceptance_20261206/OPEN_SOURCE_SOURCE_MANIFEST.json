@@ -1,0 +1,265 @@
+{
+  "verified_at_utc": "2026-12-06T04:03:00.700519+00:00",
+  "projects": [
+    {
+      "slug": "backtrader",
+      "repo_dir": "/opt/aqts-research/opensource/backtrader",
+      "expected_upstream": "https://github.com/mementum/backtrader.git",
+      "source_exists": true,
+      "remote_url": "https://github.com/mementum/backtrader.git",
+      "commit_sha": "b853d7c90b6721476eb5a5ea3135224e33db1f14",
+      "tag_or_desc": "1.9.74.123-55-gb853d7c",
+      "is_shallow": false,
+      "git_fsck_rc": 0,
+      "git_fsck_ok": true,
+      "source_file_count": 378,
+      "license_files": [
+        "LICENSE"
+      ],
+      "isolated_env": "/opt/aqts/isolated_envs/backtrader",
+      "installed": true,
+      "poc_status": "PASS",
+      "poc_output": "bt_ver: 1.9.78.123\ncerebro_cash: 10000.0"
+    },
+    {
+      "slug": "vnpy",
+      "repo_dir": "/opt/aqts-research/opensource/vnpy",
+      "expected_upstream": "https://github.com/vnpy/vnpy.git",
+      "source_exists": true,
+      "remote_url": "https://github.com/vnpy/vnpy.git",
+      "commit_sha": "c6e231caf32b7fc97e6459817fff66458cf7e7c4",
+      "tag_or_desc": "4.5.0",
+      "is_shallow": false,
+      "git_fsck_rc": 0,
+      "git_fsck_ok": true,
+      "source_file_count": 210,
+      "license_files": [
+        "LICENSE"
+      ],
+      "isolated_env": "/opt/aqts/isolated_envs/vnpy",
+      "installed": true,
+      "poc_status": "PASS",
+      "poc_output": "vnpy_ver: 4.5.0"
+    },
+    {
+      "slug": "Qbot",
+      "repo_dir": "/opt/aqts-research/opensource/Qbot",
+      "expected_upstream": "https://github.com/UFund-Me/Qbot.git",
+      "source_exists": true,
+      "remote_url": "https://github.com/UFund-Me/Qbot.git",
+      "commit_sha": "f0425ae4ae8bd02b79656b8f7039f4cd6874095e",
+      "tag_or_desc": "qbot-pro_v1.2.1-21-gf0425ae",
+      "is_shallow": false,
+      "git_fsck_rc": 0,
+      "git_fsck_ok": true,
+      "source_file_count": 4463,
+      "license_files": [
+        "LICENSE"
+      ],
+      "isolated_env": "/opt/aqts-research/isolated_envs/Qbot",
+      "installed": true,
+      "poc_status": "PASS",
+      "poc_output": "Qbot_deps_ok bt= 1.9.78.123"
+    },
+    {
+      "slug": "jesse",
+      "repo_dir": "/opt/aqts-research/opensource/jesse",
+      "expected_upstream": "https://github.com/jesse-ai/jesse.git",
+      "source_exists": true,
+      "remote_url": "https://github.com/jesse-ai/jesse.git",
+      "commit_sha": "58ff14ff58ba691b0733601f26a9b0e1f4f0e7d8",
+      "tag_or_desc": "v3.7.4",
+      "is_shallow": false,
+      "git_fsck_rc": 0,
+      "git_fsck_ok": true,
+      "source_file_count": 1356,
+      "license_files": [
+        "LICENSE"
+      ],
+      "isolated_env": "/root/.gemini/antigravity/scratch/AQTS-RESEARCH/isolated_envs/jesse",
+      "installed": true,
+      "poc_status": "PASS",
+      "poc_output": "jesse_ver: 3.7.4"
+    },
+    {
+      "slug": "freqtrade",
+      "repo_dir": "/opt/aqts-research/opensource/freqtrade",
+      "expected_upstream": "https://github.com/freqtrade/freqtrade.git",
+      "source_exists": true,
+      "remote_url": "https://github.com/freqtrade/freqtrade.git",
+      "commit_sha": "fffb57865e6030b7f5154dbea1f35ac2d2d23b98",
+      "tag_or_desc": "2025.11.2-3230-gfffb57865",
+      "is_shallow": false,
+      "git_fsck_rc": 0,
+      "git_fsck_ok": true,
+      "source_file_count": 776,
+      "license_files": [
+        "LICENSE"
+      ],
+      "isolated_env": "/root/.gemini/antigravity/scratch/AQTS-RESEARCH/isolated_envs/freqtrade",
+      "installed": true,
+      "poc_status": "PASS",
+      "poc_output": "freqtrade_ver: 2026.11-dev-fffb57865"
+    },
+    {
+      "slug": "nautilus_trader",
+      "repo_dir": "/opt/aqts-research/opensource/nautilus_trader",
+      "expected_upstream": "https://github.com/nautechsystems/nautilus_trader.git",
+      "source_exists": true,
+      "remote_url": "https://github.com/nautechsystems/nautilus_trader.git",
+      "commit_sha": "b3cfb5b7fca74937732dd393b5ae716ea74d5188",
+      "tag_or_desc": "v1.215.0-8672-gb3cfb5b7fc",
+      "is_shallow": false,
+      "git_fsck_rc": 0,
+      "git_fsck_ok": true,
+      "source_file_count": 5850,
+      "license_files": [
+        "LICENSE"
+      ],
+      "isolated_env": "/opt/aqts/isolated_envs/nautilus_trader",
+      "installed": true,
+      "poc_status": "PASS",
+      "poc_output": "nautilus_ver: 1.231.0"
+    },
+    {
+      "slug": "qlib",
+      "repo_dir": "/opt/aqts-research/opensource/qlib",
+      "expected_upstream": "https://github.com/microsoft/qlib.git",
+      "source_exists": true,
+      "remote_url": "https://github.com/microsoft/qlib",
+      "commit_sha": "54355232463878d2eebb91fe0ee5fa7fa1f5976c",
+      "tag_or_desc": "v0.9.8",
+      "is_shallow": false,
+      "git_fsck_rc": 0,
+      "git_fsck_ok": true,
+      "source_file_count": 643,
+      "license_files": [
+        "LICENSE"
+      ],
+      "isolated_env": "/opt/aqts/isolated_envs/qlib",
+      "installed": true,
+      "poc_status": "PASS",
+      "poc_output": "qlib_ver: 0.9.8 lgb: 4.7.0"
+    },
+    {
+      "slug": "hummingbot",
+      "repo_dir": "/opt/aqts-research/opensource/hummingbot",
+      "expected_upstream": "https://github.com/hummingbot/hummingbot",
+      "source_exists": true,
+      "remote_url": "https://github.com/hummingbot/hummingbot",
+      "commit_sha": "3351adad0a09f6a57a202219d3e52fe794672421",
+      "tag_or_desc": "v2.18.0",
+      "is_shallow": false,
+      "git_fsck_rc": 0,
+      "git_fsck_ok": true,
+      "source_file_count": 1909,
+      "license_files": [
+        "LICENSE"
+      ],
+      "isolated_env": "/opt/aqts-research/isolated_envs/hummingbot",
+      "installed": true,
+      "poc_status": "PASS",
+      "poc_output": "hummingbot_ok /opt/aqts-research/isolated_envs/hummingbot/lib/python3.12/site-packages/hummingbot/__init__.py"
+    },
+    {
+      "slug": "Lean",
+      "repo_dir": "/opt/aqts-research/opensource/Lean",
+      "expected_upstream": "https://github.com/QuantConnect/Lean",
+      "source_exists": true,
+      "remote_url": "https://github.com/QuantConnect/Lean",
+      "commit_sha": "5871a1d2832b2e604d65060abce3ecd5d9a14c6a",
+      "tag_or_desc": "18305-1-g5871a1d28",
+      "is_shallow": false,
+      "git_fsck_rc": 0,
+      "git_fsck_ok": true,
+      "source_file_count": 6555,
+      "license_files": [
+        "LICENSE"
+      ],
+      "isolated_env": null,
+      "installed": false,
+      "poc_status": "BLOCKED",
+      "notes": "dotnet=MISSING; requires .NET 10 SDK & larger RAM budget."
+    },
+    {
+      "slug": "zipline-reloaded",
+      "repo_dir": "/opt/aqts-research/opensource/zipline-reloaded",
+      "expected_upstream": "https://github.com/stefan-jansen/zipline-reloaded",
+      "source_exists": true,
+      "remote_url": "https://github.com/stefan-jansen/zipline-reloaded",
+      "commit_sha": "bdf356fa8af4673a87fa9544d5e2040d826b78d8",
+      "tag_or_desc": "3.2.2",
+      "is_shallow": false,
+      "git_fsck_rc": 0,
+      "git_fsck_ok": true,
+      "source_file_count": 435,
+      "license_files": [
+        "LICENSE"
+      ],
+      "isolated_env": "/opt/aqts/isolated_envs/zipline-reloaded",
+      "installed": true,
+      "poc_status": "PASS",
+      "poc_output": "zipline_ver: 3.2.1 xnys_sessions: 22"
+    },
+    {
+      "slug": "alphalens",
+      "repo_dir": "/opt/aqts-research/opensource/alphalens",
+      "expected_upstream": "https://github.com/quantopian/alphalens",
+      "source_exists": true,
+      "remote_url": "https://github.com/quantopian/alphalens",
+      "commit_sha": "77084f1e4c2c0be407e032d444fb19e4be4b0f37",
+      "tag_or_desc": "v0.4.0",
+      "is_shallow": false,
+      "git_fsck_rc": 0,
+      "git_fsck_ok": true,
+      "source_file_count": 44,
+      "license_files": [
+        "LICENSE"
+      ],
+      "isolated_env": "/opt/aqts-research/isolated_envs/alphalens",
+      "installed": true,
+      "poc_status": "PASS",
+      "poc_output": "alphalens: /opt/aqts-research/isolated_envs/alphalens/lib/python3.9/site-packages/alphalens/__init__.py scipy: 1.9.3"
+    },
+    {
+      "slug": "ai-trader",
+      "repo_dir": "/opt/aqts-research/opensource/ai-trader",
+      "expected_upstream": "https://github.com/HKUDS/AI-Trader",
+      "source_exists": true,
+      "remote_url": "https://github.com/HKUDS/AI-Trader",
+      "commit_sha": "d03ff6c056b32ced735adf7c19ed8175adb1c8df",
+      "tag_or_desc": "d03ff6c",
+      "is_shallow": false,
+      "git_fsck_rc": 0,
+      "git_fsck_ok": true,
+      "source_file_count": 149,
+      "license_files": [],
+      "isolated_env": null,
+      "installed": false,
+      "poc_status": "BLOCKED",
+      "notes": "Quarantined: NO LICENSE file in upstream repo (LICENSE deleted in commit 676233a); intentionally not installed or executed."
+    },
+    {
+      "slug": "tradingagents",
+      "repo_dir": "/opt/aqts-research/opensource/tradingagents",
+      "expected_upstream": "https://github.com/tauricresearch/tradingagents",
+      "source_exists": true,
+      "remote_url": "https://github.com/tauricresearch/tradingagents",
+      "commit_sha": "121265d18d467ac717f7af99cb0d669c15d2e73c",
+      "tag_or_desc": "v1.0.1",
+      "is_shallow": false,
+      "git_fsck_rc": 0,
+      "git_fsck_ok": true,
+      "source_file_count": 234,
+      "license_files": [
+        "LICENSE"
+      ],
+      "isolated_env": "/opt/aqts/isolated_envs/tradingagents",
+      "installed": true,
+      "installed_version": "1.0.1",
+      "runtime": "/usr/local/bin/node",
+      "poc_status": "PASS",
+      "notes": "Node.js CLI quarantined build; verified via Node runtime & adapter CLI."
+    }
+  ]
+}

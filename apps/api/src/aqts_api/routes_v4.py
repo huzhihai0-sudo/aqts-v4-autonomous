@@ -311,6 +311,11 @@ def create_v4_router(
         nav = Decimal(req.account_nav)
         cash = Decimal(req.available_cash)
 
+        pos_provider = getattr(gatekeeper, "_position_qty_provider", None)
+        server_held_qty = (
+            max(0, int(pos_provider(sym))) if callable(pos_provider) else 0
+        )
+
         risk_sizing_info: dict[str, Any] | None = None
         if sig and sig.side == Side.BUY:
             act = ProposalAction.BUY
@@ -336,9 +341,9 @@ def create_v4_router(
                 "actual_risk_pct": str(sized.actual_risk_pct),
                 "reason": sized.reason,
             }
-        elif sig and sig.side == Side.SELL and req.current_symbol_qty > 0:
+        elif sig and sig.side == Side.SELL and server_held_qty > 0:
             act = ProposalAction.SELL
-            qty = req.current_symbol_qty
+            qty = server_held_qty
         else:
             act = ProposalAction.HOLD
             qty = 0
@@ -358,7 +363,7 @@ def create_v4_router(
             AccountRiskSnapshot(
                 account_nav=nav,
                 available_cash=cash,
-                current_symbol_qty=req.current_symbol_qty,
+                current_symbol_qty=server_held_qty,
                 current_daily_loss_pct=Decimal(req.current_daily_loss_pct),
                 daily_orders_used=req.daily_orders_used,
             ),

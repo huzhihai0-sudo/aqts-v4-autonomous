@@ -150,6 +150,8 @@ class RuntimeSafetySupervisor:
         if self._fetch_quote_heartbeat is not None:
             try:
                 hb_epoch = self._fetch_quote_heartbeat()
+                if hb_epoch is not None:
+                    self.gatekeeper._last_quote_heartbeat_epoch = hb_epoch
             except Exception as exc:
                 self.gatekeeper.store.append_event(
                     event_type="SUPERVISOR_QUOTE_HEARTBEAT_ERROR",
@@ -195,8 +197,6 @@ class RuntimeSafetySupervisor:
                         severity="ALERT",
                         payload={"error": f"{type(exc).__name__}: {exc}"},
                     )
-        elif hb_epoch is not None:
-            self.gatekeeper._last_quote_heartbeat_epoch = hb_epoch
 
         # 3) Quote feed stall detection (> quote_feed_stall_seconds)
         effective_hb = self.gatekeeper._last_quote_heartbeat_epoch
